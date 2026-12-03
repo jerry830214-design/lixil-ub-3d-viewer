@@ -1445,7 +1445,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           basin.position.set(basinX, baseY + 0.77, zBackDry + 0.24); // top = baseY + 0.81m
           const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.14, 12), chromeMat);
           faucet.position.set(basinX, baseY + 0.87, zBackDry + 0.10);
-          const roundMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.018, 36), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.06 }));
+          const roundMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.018, 36), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.06 }));
           roundMirror.rotation.x = Math.PI / 2;
           roundMirror.position.set(basinX, baseY + 1.38, zBackDry + 0.04);
 
