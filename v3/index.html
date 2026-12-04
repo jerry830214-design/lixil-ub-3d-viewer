@@ -1963,7 +1963,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       function updateSpecText() {
         const m = state.model;
         const isSLCP = m === 'SLCP';
-        const raiseCm = 20;
         const META = {
           SLCP: { name: 'SLCP 1621A', net: '208 × 160 / 120 cm', gross: '223 × 175 / 135 cm', sub: `SLCP 1621A（NS0812+NS1216 L型雙區／內高 ${state.innerHeightCm}cm）｜解決管道間 × 雙區獨立排水`, ceil: 'SLCP 3 處開口：雙區檢修口 × 2 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋面盆浴櫃＋SATIS J 馬桶（示意配置）', pan: 'SLCP 乾濕雙區獨立排水口＋方形落水頭' },
           BLCP: { name: 'BLCP 1620', net: '200 × 160 cm', gross: '216 × 176 cm', sub: `BLCP 1620（日系飯店浴缸／內高 ${state.innerHeightCm}cm）｜一體防水底盤`, ceil: 'BLCP 2 處開口：中央檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '日系浴缸＋壁掛面盆＋SATIS J 馬桶（示意配置）', pan: '一體成型防水底盤＋方形落水頭' },
