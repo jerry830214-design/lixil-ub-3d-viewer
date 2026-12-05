@@ -1110,7 +1110,7 @@
       scene.add(wetLight);
 
       const gridHelper = new THREE.GridHelper(8, 24, 0x334155, 0x1e293b);
-      gridHelper.position.y = -0.005;
+      gridHelper.position.y = -0.05;
       scene.add(gridHelper);
 
       const rootGroup = new THREE.Group();
@@ -1264,12 +1264,12 @@
         interiorLight.position.set((isSLCP ? 0.35 : 0) * mirrorDir, dropOffset + raise + innerH - 0.15, 0.1);
         wetLight.position.set((isSLCP ? (xLeft + 0.44) : -W * 0.28) * mirrorDir, dropOffset + raise + innerH - 0.15, 0.15);
 
-        // Corridor floor reference (at front zFront)
+        // Corridor floor reference (starts cleanly in front of slabMesh at zFront + 0.13 to prevent Z-fighting)
         const corridor = new THREE.Mesh(
-          new THREE.BoxGeometry(W + 0.8, 0.03, 0.9),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.72 })
+          new THREE.BoxGeometry(W + 0.8, 0.03, 0.78),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.78, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })
         );
-        corridor.position.set(0, -dropOffset - 0.015, zFront + 0.48);
+        corridor.position.set(0, -dropOffset - 0.018, zFront + 0.52);
         layers.env.add(corridor);
 
         // Doorway threshold vertical bar indicator (in front of right dry-zone doorway)
@@ -1837,6 +1837,7 @@
         const ubReqTopRelCm = ubTopRelCm + 30;
         const roomTopY = state.roomHeightCm / 100;
         const dropY = -state.dropCm / 100;
+        gridHelper.position.y = Math.min(-0.05, dropY - 0.05);
         const beamBottomY = state.beamClearCm / 100;
         const bw = state.beamWidthCm / 100;
 
@@ -1850,12 +1851,12 @@
           const padWater = 0.10;
           const archW = W + padWater + padSide + 0.24;
           const archD = D + padSide + 0.24;
-          // 降板坑底部 RC 板 (或原 0cm RC 板) — 亮白色高對比呈現
+          // 降板坑底部 RC 板 (或原 0cm RC 板) — 亮白色高對比呈現，加 polygonOffset 避免與網格/邊線閃爍
           const slabMesh = new THREE.Mesh(
             new THREE.BoxGeometry(archW, 0.04, archD),
-            new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75, transparent: true, opacity: 0.88 })
+            new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75, transparent: true, opacity: 0.92, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
           );
-          slabMesh.position.set((padSide - padWater) / 2, dropY - 0.02, -padSide / 2);
+          slabMesh.position.set((padSide - padWater) / 2, dropY - 0.022, -padSide / 2);
           const slabEdge = new THREE.LineSegments(
             new THREE.EdgesGeometry(new THREE.BoxGeometry(archW, 0.04, archD)),
             new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
