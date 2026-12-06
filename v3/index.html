@@ -1765,6 +1765,14 @@
         layers.xray.visible = state.xray;
 
         // 7A. 淨尺寸標示線（藍色內圈，獨立開關）
+        const padSideM = state.wallEnv === 'rc3' ? 0.10 : 0.05;
+        const padWaterM = 0.10;
+        const outerW = isSLCP ? 223 : (isBLCP ? 216 : (isSCP ? 170 : 95));
+        const outerD = isSLCP ? 175 : (isBLCP ? 176 : 135);
+        const structW = outerW + 10 + (state.wallEnv === 'rc3' ? 10 : 5);
+        const structD = outerD + (state.wallEnv === 'rc3' ? 10 : 5);
+        const structH = Math.round(raise * 100) + state.innerHeightCm + 4 + 30;
+
         if (isSLCP) {
           addDimLine(layers.netDims, new THREE.Vector3(xLeft, 0.55, zFront + 0.16), new THREE.Vector3(xSplit, 0.55, zFront + 0.16), '濕區寬 80 cm', 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(xSplit, 0.55, zFront + 0.16), new THREE.Vector3(xRight, 0.55, zFront + 0.16), '乾區寬 120 cm', 0x38bdf8);
@@ -1772,25 +1780,23 @@
           addDimLine(layers.netDims, new THREE.Vector3(xLeft - 0.24, 0.65, zBackWet), new THREE.Vector3(xLeft - 0.24, 0.65, zFront), '淋浴內深 120 cm', 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.24, 0.65, zBackDry), new THREE.Vector3(xRight + 0.24, 0.65, zFront), '乾區內深 160 cm', 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.24, raise, zBackDry), new THREE.Vector3(xRight + 0.24, raise + wallH, zBackDry), `內高 ${state.innerHeightCm} cm`, 0x10b981, new THREE.Vector3(xRight + 0.24, raise + wallH * 0.46, zBackDry));
-          addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.44, 0, zFront - 0.15), new THREE.Vector3(xRight + 0.44, raise, zFront - 0.15), '架高 20 cm', 0xf59e0b);
+          addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.44, 0, zFront - 0.15), new THREE.Vector3(xRight + 0.44, raise, zFront - 0.15), `架高 ${Math.round(raise * 100)} cm`, 0xf59e0b);
 
-          // 7B. 總尺寸標示線（紅色外圈：只保留最大外框 3 個數字，維持畫面極簡）
-          addDimLine(layers.grossDims, new THREE.Vector3(xLeft - 0.08, 0.08, zFront + 0.54), new THREE.Vector3(xRight + 0.08, 0.08, zFront + 0.54), '安裝總寬 223 cm', 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.52, 0.25, zBackDry - 0.05), new THREE.Vector3(xRight + 0.52, 0.25, zFront + 0.05), '安裝總深 175 cm', 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.64, 0, zBackDry), new THREE.Vector3(xRight + 0.64, raise + wallH + 0.30, zBackDry), `總需淨高 ${20 + state.innerHeightCm + 30} cm`, 0xef4444, new THREE.Vector3(xRight + 0.64, raise + wallH + 0.05, zBackDry));
+          // 7B. 最小結構空間標示線（紅色外圈：含預留縫與上方 30cm，隨一般隔間 / 三面 RC 即時變動）
+          addDimLine(layers.grossDims, new THREE.Vector3(xLeft - padWaterM, 0.08, zFront + 0.54), new THREE.Vector3(xRight + padSideM, 0.08, zFront + 0.54), `最小結構寬 ${structW} cm`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.52, 0.25, zBackDry - padSideM), new THREE.Vector3(xRight + 0.52, 0.25, zFront), `最小結構深 ${structD} cm`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.64, 0, zBackDry), new THREE.Vector3(xRight + 0.64, raise + wallH + 0.34, zBackDry), `最小結構高 ${structH} cm`, 0xef4444, new THREE.Vector3(xRight + 0.64, raise + wallH + 0.05, zBackDry));
         } else {
           const netWLabel = isBLCP ? '實內寬 200 cm' : (isSCP ? '實內寬 160 cm' : '實內寬 80 cm');
           const netDLabel = (isNSPB || isSCP) ? '實內深 120 cm' : '實內深 160 cm';
           addDimLine(layers.netDims, new THREE.Vector3(-W/2, 0.36, D/2 + 0.22), new THREE.Vector3(W/2, 0.36, D/2 + 0.22), netWLabel, 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.24, 0.65, -D/2), new THREE.Vector3(W/2 + 0.24, 0.65, D/2), netDLabel, 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.24, raise, -D/2), new THREE.Vector3(W/2 + 0.24, raise + wallH, -D/2), `內高 ${state.innerHeightCm} cm`, 0x10b981, new THREE.Vector3(W/2 + 0.24, raise + wallH * 0.46, -D/2));
-          addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.44, 0, D/2 - 0.15), new THREE.Vector3(W/2 + 0.44, raise, D/2 - 0.15), '架高 20 cm', 0xf59e0b);
+          addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.44, 0, D/2 - 0.15), new THREE.Vector3(W/2 + 0.44, raise, D/2 - 0.15), `架高 ${Math.round(raise * 100)} cm`, 0xf59e0b);
 
-          const grossWLabel = isBLCP ? '安裝總寬 216 cm' : (isSCP ? '安裝總寬 170 cm' : '安裝總寬 95 cm');
-          const grossDLabel = isBLCP ? '安裝總深 176 cm' : ((isNSPB || isSCP) ? '安裝總深 135 cm' : '安裝總深 175 cm');
-          addDimLine(layers.grossDims, new THREE.Vector3(-W/2 - 0.08, 0.12, D/2 + 0.52), new THREE.Vector3(W/2 + 0.08, 0.12, D/2 + 0.52), grossWLabel, 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.52, 0.25, -D/2 - 0.05), new THREE.Vector3(W/2 + 0.52, 0.25, D/2 + 0.05), grossDLabel, 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.64, 0, -D/2), new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.30, -D/2), `總需淨高 ${20 + state.innerHeightCm + 30} cm`, 0xef4444, new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.05, -D/2));
+          addDimLine(layers.grossDims, new THREE.Vector3(-W/2 - padWaterM, 0.12, D/2 + 0.52), new THREE.Vector3(W/2 + padSideM, 0.12, D/2 + 0.52), `最小結構寬 ${structW} cm`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.52, 0.25, -D/2 - padSideM), new THREE.Vector3(W/2 + 0.52, 0.25, D/2), `最小結構深 ${structD} cm`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.64, 0, -D/2), new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.34, -D/2), `最小結構高 ${structH} cm`, 0xef4444, new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.05, -D/2));
         }
         layers.netDims.visible = state.showNetDims;
         layers.grossDims.visible = state.showGrossDims;
@@ -2012,13 +2018,20 @@
         }
 
         const wallRuleText = state.wallEnv === 'rc3' ? '三面 RC 結構牆：每面預留 10 cm' : '一般隔間：外留 5 cm／給水側必留 10 cm';
+        const outerW = isSLCP ? 223 : (m === 'BLCP' ? 216 : (m === 'SCP' ? 170 : 95));
+        const outerD = isSLCP ? 175 : (m === 'BLCP' ? 176 : 135);
+        const structW = outerW + 10 + (state.wallEnv === 'rc3' ? 10 : 5);
+        const structD = outerD + (state.wallEnv === 'rc3' ? 10 : 5);
+        const structH = raiseCm + state.innerHeightCm + 4 + 30;
         const dropNote = state.dropCm > 0
           ? `<div class="warn-line">降板 ${state.dropCm} cm → 門口高低差約 <strong>${ubFloorRelCm} cm</strong>（坑緣須留 <strong>10～15 cm</strong> 施作空間，並檢查地樑干涉）。</div>`
           : `<div class="warn-line">無降板 → 門口高低差約 <strong>${ubFloorRelCm} cm</strong>（調整腳直接落於 RC 結構板上）。</div>`;
 
         document.getElementById('specSummaryBox').innerHTML = `
           <strong>${META.name} 建商對圖摘要：</strong><br>
-          • 實內淨尺寸：<strong>${META.net}</strong>｜安裝總尺寸：<strong>${META.gross}</strong><br>
+          • 實內淨尺寸：<strong>${META.net}</strong><br>
+          • 產品外徑（含壁板）：<strong>${META.gross}</strong><br>
+          • 最小結構空間（含預留縫）：<strong>${structW} × ${structD} × 高 ${structH} cm</strong><br>
           • 結構預留：${wallRuleText}<br>
           • 底座高：${raiseCm} cm${psLiftCm > 0 ? `（含 PS 遠距抬高 +${psLiftCm}cm）` : ''}｜標準門：W800×H2000mm<br>
           • 工期與法規：組裝約 <strong>1.5～3 天</strong>（傳統泥作 16 天+／不含拆清）｜符合建築技術規則 29-1 條同層排水<br>
