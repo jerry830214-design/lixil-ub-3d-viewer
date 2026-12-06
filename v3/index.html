@@ -1147,25 +1147,29 @@
         group.add(new THREE.Line(geo, lineMat));
 
         const cv = document.createElement('canvas');
-        cv.width = 256; cv.height = 64;
         const ctx = cv.getContext('2d');
+        const fontSpec = 'bold 26px "Microsoft JhengHei", sans-serif';
+        ctx.font = fontSpec;
+        const textW = Math.ceil(ctx.measureText(labelText).width);
+        cv.width = Math.max(256, textW + 44);
+        cv.height = 64;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
         ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0');
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(4, 4, 248, 56, 12);
+        ctx.roundRect(4, 4, cv.width - 8, 56, 12);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
+        ctx.font = fontSpec;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(labelText, 128, 33);
+        ctx.fillText(labelText, cv.width / 2, 33);
 
         const spMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false });
         const sp = new THREE.Sprite(spMat);
         if (mLabel) sp.position.copy(mLabel);
         else sp.position.copy(mp1).add(mp2).multiplyScalar(0.5);
-        sp.scale.set(0.68, 0.17, 1);
+        sp.scale.set(0.17 * (cv.width / cv.height), 0.17, 1);
         sp.renderOrder = 10;
         group.add(sp);
       }
