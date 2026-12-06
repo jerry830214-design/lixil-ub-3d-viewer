@@ -611,10 +611,11 @@
     </div>
 
     <div class="top-actions">
-      <button type="button" class="btn active" id="btnTabLayout">① 格局套圖</button>
-      <button type="button" class="btn" id="btnTabMep">② 機電對接</button>
-      <button type="button" class="btn" id="btnTabNet">③ 實內空間</button>
-      <button type="button" class="btn" id="btnTabPure">④ 純看外觀</button>
+      <button type="button" class="btn active" id="btnTabNet">① 實內空間</button>
+      <button type="button" class="btn" id="btnTabProd">② 產品外框</button>
+      <button type="button" class="btn" id="btnTabStruct">③ 最小結構空間</button>
+      <button type="button" class="btn" id="btnTabMep">④ 機電對接</button>
+      <button type="button" class="btn" id="btnTabPure">純看外觀</button>
       <button type="button" class="btn" id="btnModeExplode">構造拆解</button>
       <button type="button" class="btn" id="btnToggleMirror">左右鏡像</button>
       <button type="button" class="btn active" id="btnToggleCutaway">前牆剖面</button>
@@ -623,8 +624,8 @@
         <button type="button" class="btn">⌨ 快捷鍵</button>
         <div class="kbd-pop">
           <strong>簡報鍵盤快捷鍵：</strong><br>
-          <code>1</code> 格局套圖 ｜ <code>2</code> 機電對接<br>
-          <code>3</code> 實內空間 ｜ <code>4</code> 純看外觀<br>
+          <code>1</code> 實內空間 ｜ <code>2</code> 產品外框<br>
+          <code>3</code> 最小結構 ｜ <code>4</code> 機電對接 ｜ <code>5</code> 純看外觀<br>
           <code>M</code> 切換機型 ｜ <code>H</code> 純淨模式 ｜ <code>R</code> 重設視角
         </div>
       </div>
@@ -672,7 +673,7 @@
       </div>
       <label class="check-row" style="margin-bottom:2px;">
         <span>顯示 3D 半透明建築結構框</span>
-        <input type="checkbox" id="chkShowEnv" checked />
+        <input type="checkbox" id="chkShowEnv" />
       </label>
     </div>
 
@@ -730,11 +731,11 @@
         <div class="color-info-bar" style="flex-direction:column; align-items:flex-start; gap:3px;">
           <div style="width:100%; display:flex; justify-content:space-between;">
             <span id="lblDryTitle">乾區主牆</span>
-            <strong id="lblSelectedColor">HN987 貝殼亮灰（光澤）</strong>
+            <strong id="lblSelectedColor">HN642 明亮木紋（光澤）</strong>
           </div>
           <div id="wetColorRow" style="width:100%; display:flex; justify-content:space-between;">
             <span>濕區淋浴</span>
-            <strong id="lblWetColor">HT614 灰泥深石（霧面）</strong>
+            <strong id="lblWetColor">HN642 明亮木紋（光澤）</strong>
           </div>
           <div id="dirSummaryRow" style="display:none; width:100%; font-size:10px; color:#94a3b8; border-top:1px solid rgba(148,163,184,0.18); padding-top:3px;"></div>
         </div>
@@ -814,15 +815,15 @@
         innerHeightCm: 220,
         explode: 0,
         targetExplode: 0,
-        wallColor: WALL_COLORS[14],
-        wetColor: WALL_COLORS[18],
+        wallColor: WALL_COLORS[7],
+        wetColor: WALL_COLORS[7],
         colorZone: 'dry',
         dirZone: 'left',
         dirColors: {
-          left: WALL_COLORS[14],
-          back: WALL_COLORS[14],
-          right: WALL_COLORS[14],
-          front: WALL_COLORS[14]
+          left: WALL_COLORS[7],
+          back: WALL_COLORS[7],
+          right: WALL_COLORS[7],
+          front: WALL_COLORS[7]
         },
         wallMode: 'accent',
         floor: 'frp',
@@ -831,18 +832,19 @@
         dropCm: 0,
         roomHeightCm: 285,
         wallEnv: 'partition',
-        showArch: true,
+        showArch: false,
         beams: { back: false, left: false, right: false, front: false },
         beamClearCm: 265,
         beamWidthCm: 40,
         psDist: 1,
-        focusTab: 'layout',
+        focusTab: 'net',
         showMep: false,
         mirrored: false,
         xray: false,
         cutaway: true,
-        showNetDims: false,
-        showGrossDims: true,
+        showNetDims: true,
+        showProdDims: false,
+        showGrossDims: false,
         viewMode: 'orbit',
         autoPan: true,
         panelsHidden: false,
@@ -1126,6 +1128,7 @@
         env: new THREE.Group(),
         mep: new THREE.Group(),
         netDims: new THREE.Group(),
+        prodDims: new THREE.Group(),
         grossDims: new THREE.Group()
       };
       Object.values(layers).forEach(g => rootGroup.add(g));
@@ -1764,14 +1767,18 @@
         layers.xray.add(bodyWire, topClear);
         layers.xray.visible = state.xray;
 
-        // 7A. 淨尺寸標示線（藍色內圈，獨立開關）
-        const padSideM = state.wallEnv === 'rc3' ? 0.10 : 0.05;
+        // 7A. 實內淨尺寸（藍色，步驟①）＋ 7B. 產品外框尺寸（橘色，步驟②）＋ 7C. 最小結構空間（紅色，步驟③）
+        const padSideCm = state.wallEnv === 'rc3' ? 10 : 5;
+        const padSideM = padSideCm / 100;
         const padWaterM = 0.10;
         const outerW = isSLCP ? 223 : (isBLCP ? 216 : (isSCP ? 170 : 95));
         const outerD = isSLCP ? 175 : (isBLCP ? 176 : 135);
-        const structW = outerW + 10 + (state.wallEnv === 'rc3' ? 10 : 5);
-        const structD = outerD + (state.wallEnv === 'rc3' ? 10 : 5);
-        const structH = Math.round(raise * 100) + state.innerHeightCm + 4 + 30;
+        const raiseCm = Math.round(raise * 100);
+        const prodH = raiseCm + state.innerHeightCm + 4;
+        const gapW = 10 + padSideCm;
+        const structW = outerW + gapW;
+        const structD = outerD + padSideCm;
+        const structH = prodH + 30;
 
         if (isSLCP) {
           addDimLine(layers.netDims, new THREE.Vector3(xLeft, 0.55, zFront + 0.16), new THREE.Vector3(xSplit, 0.55, zFront + 0.16), '濕區寬 80 cm', 0x38bdf8);
@@ -1780,25 +1787,36 @@
           addDimLine(layers.netDims, new THREE.Vector3(xLeft - 0.24, 0.65, zBackWet), new THREE.Vector3(xLeft - 0.24, 0.65, zFront), '淋浴內深 120 cm', 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.24, 0.65, zBackDry), new THREE.Vector3(xRight + 0.24, 0.65, zFront), '乾區內深 160 cm', 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.24, raise, zBackDry), new THREE.Vector3(xRight + 0.24, raise + wallH, zBackDry), `內高 ${state.innerHeightCm} cm`, 0x10b981, new THREE.Vector3(xRight + 0.24, raise + wallH * 0.46, zBackDry));
-          addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.44, 0, zFront - 0.15), new THREE.Vector3(xRight + 0.44, raise, zFront - 0.15), `架高 ${Math.round(raise * 100)} cm`, 0xf59e0b);
+          addDimLine(layers.netDims, new THREE.Vector3(xRight + 0.44, 0, zFront - 0.15), new THREE.Vector3(xRight + 0.44, raise, zFront - 0.15), `架高 ${raiseCm} cm`, 0xf59e0b);
 
-          // 7B. 最小結構空間標示線（紅色外圈：含預留縫與上方 30cm，隨一般隔間 / 三面 RC 即時變動）
-          addDimLine(layers.grossDims, new THREE.Vector3(xLeft - padWaterM, 0.08, zFront + 0.54), new THREE.Vector3(xRight + padSideM, 0.08, zFront + 0.54), `最小結構寬 ${structW} cm`, 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.52, 0.25, zBackDry - padSideM), new THREE.Vector3(xRight + 0.52, 0.25, zFront), `最小結構深 ${structD} cm`, 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.64, 0, zBackDry), new THREE.Vector3(xRight + 0.64, raise + wallH + 0.34, zBackDry), `最小結構高 ${structH} cm`, 0xef4444, new THREE.Vector3(xRight + 0.64, raise + wallH + 0.05, zBackDry));
+          // 7B. 產品外框尺寸（不含預留縫與天花板）
+          addDimLine(layers.prodDims, new THREE.Vector3(xLeft - 0.04, 0.12, zFront + 0.42), new THREE.Vector3(xRight + 0.04, 0.12, zFront + 0.42), '產品外寬 223 cm', 0xf59e0b);
+          addDimLine(layers.prodDims, new THREE.Vector3(xLeft - 0.38, 0.25, zBackWet), new THREE.Vector3(xLeft - 0.38, 0.25, zFront), '淋浴外深 135 cm', 0xf59e0b);
+          addDimLine(layers.prodDims, new THREE.Vector3(xRight + 0.38, 0.25, zBackDry), new THREE.Vector3(xRight + 0.38, 0.25, zFront), '乾區外深 175 cm', 0xf59e0b);
+          addDimLine(layers.prodDims, new THREE.Vector3(xRight + 0.52, 0, zBackDry), new THREE.Vector3(xRight + 0.52, raise + wallH + 0.04, zBackDry), `產品總高 ${prodH} cm (座${raiseCm}+內${state.innerHeightCm}+頂4)`, 0xf59e0b, new THREE.Vector3(xRight + 0.52, raise + wallH * 0.55, zBackDry));
+
+          // 7C. 最小結構空間（含預留縫與上方 30cm，此時開啟 RC 樓板與天花板）
+          addDimLine(layers.grossDims, new THREE.Vector3(xLeft - padWaterM, 0.08, zFront + 0.54), new THREE.Vector3(xRight + padSideM, 0.08, zFront + 0.54), `最小結構寬 ${structW} cm (外${outerW}+縫${gapW})`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.52, 0.25, zBackDry - padSideM), new THREE.Vector3(xRight + 0.52, 0.25, zFront), `最小結構深 ${structD} cm (外${outerD}+縫${padSideCm})`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.64, 0, zBackDry), new THREE.Vector3(xRight + 0.64, raise + wallH + 0.34, zBackDry), `最小結構高 ${structH} cm (體${prodH}+頂30)`, 0xef4444, new THREE.Vector3(xRight + 0.64, raise + wallH + 0.05, zBackDry));
         } else {
           const netWLabel = isBLCP ? '實內寬 200 cm' : (isSCP ? '實內寬 160 cm' : '實內寬 80 cm');
           const netDLabel = (isNSPB || isSCP) ? '實內深 120 cm' : '實內深 160 cm';
           addDimLine(layers.netDims, new THREE.Vector3(-W/2, 0.36, D/2 + 0.22), new THREE.Vector3(W/2, 0.36, D/2 + 0.22), netWLabel, 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.24, 0.65, -D/2), new THREE.Vector3(W/2 + 0.24, 0.65, D/2), netDLabel, 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.24, raise, -D/2), new THREE.Vector3(W/2 + 0.24, raise + wallH, -D/2), `內高 ${state.innerHeightCm} cm`, 0x10b981, new THREE.Vector3(W/2 + 0.24, raise + wallH * 0.46, -D/2));
-          addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.44, 0, D/2 - 0.15), new THREE.Vector3(W/2 + 0.44, raise, D/2 - 0.15), `架高 ${Math.round(raise * 100)} cm`, 0xf59e0b);
+          addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.44, 0, D/2 - 0.15), new THREE.Vector3(W/2 + 0.44, raise, D/2 - 0.15), `架高 ${raiseCm} cm`, 0xf59e0b);
 
-          addDimLine(layers.grossDims, new THREE.Vector3(-W/2 - padWaterM, 0.12, D/2 + 0.52), new THREE.Vector3(W/2 + padSideM, 0.12, D/2 + 0.52), `最小結構寬 ${structW} cm`, 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.52, 0.25, -D/2 - padSideM), new THREE.Vector3(W/2 + 0.52, 0.25, D/2), `最小結構深 ${structD} cm`, 0xef4444);
-          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.64, 0, -D/2), new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.34, -D/2), `最小結構高 ${structH} cm`, 0xef4444, new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.05, -D/2));
+          addDimLine(layers.prodDims, new THREE.Vector3(-W/2 - 0.04, 0.12, D/2 + 0.42), new THREE.Vector3(W/2 + 0.04, 0.12, D/2 + 0.42), `產品外寬 ${outerW} cm`, 0xf59e0b);
+          addDimLine(layers.prodDims, new THREE.Vector3(W/2 + 0.38, 0.25, -D/2), new THREE.Vector3(W/2 + 0.38, 0.25, D/2), `產品外深 ${outerD} cm`, 0xf59e0b);
+          addDimLine(layers.prodDims, new THREE.Vector3(W/2 + 0.52, 0, -D/2), new THREE.Vector3(W/2 + 0.52, raise + wallH + 0.04, -D/2), `產品總高 ${prodH} cm (座${raiseCm}+內${state.innerHeightCm}+頂4)`, 0xf59e0b, new THREE.Vector3(W/2 + 0.52, raise + wallH * 0.55, -D/2));
+
+          addDimLine(layers.grossDims, new THREE.Vector3(-W/2 - padWaterM, 0.12, D/2 + 0.52), new THREE.Vector3(W/2 + padSideM, 0.12, D/2 + 0.52), `最小結構寬 ${structW} cm (外${outerW}+縫${gapW})`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.52, 0.25, -D/2 - padSideM), new THREE.Vector3(W/2 + 0.52, 0.25, D/2), `最小結構深 ${structD} cm (外${outerD}+縫${padSideCm})`, 0xef4444);
+          addDimLine(layers.grossDims, new THREE.Vector3(W/2 + 0.64, 0, -D/2), new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.34, -D/2), `最小結構高 ${structH} cm (體${prodH}+頂30)`, 0xef4444, new THREE.Vector3(W/2 + 0.64, raise + wallH + 0.05, -D/2));
         }
         layers.netDims.visible = state.showNetDims;
+        layers.prodDims.visible = state.showProdDims;
         layers.grossDims.visible = state.showGrossDims;
 
         // 套用左右鏡像翻轉到幾何群組（尺寸標籤已由 addDimLine 獨立鏡像座標，文字保持正向）
@@ -2117,9 +2135,10 @@
       function updateViewUI() {
         const tab = state.focusTab;
         const isPure = tab === 'pure';
-        document.getElementById('btnTabLayout').classList.toggle('active', tab === 'layout');
-        document.getElementById('btnTabMep').classList.toggle('active', tab === 'mep');
         document.getElementById('btnTabNet').classList.toggle('active', tab === 'net');
+        document.getElementById('btnTabProd').classList.toggle('active', tab === 'prod');
+        document.getElementById('btnTabStruct').classList.toggle('active', tab === 'struct');
+        document.getElementById('btnTabMep').classList.toggle('active', tab === 'mep');
         document.getElementById('btnTabPure').classList.toggle('active', isPure);
         document.getElementById('btnModeExplode').classList.toggle('active', state.targetExplode > 0);
         document.getElementById('btnToggleMirror').classList.toggle('active', state.mirrored);
@@ -2129,20 +2148,22 @@
         interiorLight.intensity = 1.35;
         wetLight.intensity = state.model === 'SLCP' ? 1.15 : 0.75;
         layers.netDims.visible = state.showNetDims;
+        layers.prodDims.visible = state.showProdDims;
         layers.grossDims.visible = state.showGrossDims;
         layers.mep.visible = state.showMep;
         document.getElementById('hintPill').textContent = isMobile()
-          ? '單指拖曳旋轉｜雙指開合縮放｜上方切換 4 種簡報焦點'
-          : '滑鼠左鍵拖曳旋轉｜滾輪縮放｜上方切換「格局套圖 / 機電對接 / 實內空間 / 純看外觀」';
+          ? '單指拖曳旋轉｜雙指開合縮放｜上方依序切換：實內空間 → 產品外框 → 最小結構'
+          : '滑鼠左鍵拖曳旋轉｜滾輪縮放｜上方依序簡報：① 實內空間 → ② 產品外框 → ③ 最小結構空間 → ④ 機電對接';
       }
 
       function applyFocusTab(tab) {
         state.focusTab = tab;
         state.audience = tab === 'pure' ? 'B2C' : 'B2B';
-        state.showGrossDims = (tab === 'layout');
-        state.showMep = (tab === 'mep');
         state.showNetDims = (tab === 'net');
-        state.showArch = (tab !== 'pure');
+        state.showProdDims = (tab === 'prod');
+        state.showGrossDims = (tab === 'struct');
+        state.showMep = (tab === 'mep');
+        state.showArch = (tab === 'struct' || tab === 'mep');
         document.getElementById('chkShowEnv').checked = state.showArch;
         if (tab === 'pure') {
           state.focusedLayer = null;
@@ -2154,9 +2175,10 @@
         updateViewUI();
       }
 
-      document.getElementById('btnTabLayout').addEventListener('click', () => applyFocusTab('layout'));
-      document.getElementById('btnTabMep').addEventListener('click', () => applyFocusTab('mep'));
       document.getElementById('btnTabNet').addEventListener('click', () => applyFocusTab('net'));
+      document.getElementById('btnTabProd').addEventListener('click', () => applyFocusTab('prod'));
+      document.getElementById('btnTabStruct').addEventListener('click', () => applyFocusTab('struct'));
+      document.getElementById('btnTabMep').addEventListener('click', () => applyFocusTab('mep'));
       document.getElementById('btnTabPure').addEventListener('click', () => applyFocusTab('pure'));
 
       document.getElementById('btnToggleMirror').addEventListener('click', () => {
@@ -2353,10 +2375,11 @@
       window.addEventListener('keydown', e => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
         const k = e.key.toLowerCase();
-        if (k === '1') applyFocusTab('layout');
-        else if (k === '2') applyFocusTab('mep');
-        else if (k === '3') applyFocusTab('net');
-        else if (k === '4') applyFocusTab('pure');
+        if (k === '1') applyFocusTab('net');
+        else if (k === '2') applyFocusTab('prod');
+        else if (k === '3') applyFocusTab('struct');
+        else if (k === '4') applyFocusTab('mep');
+        else if (k === '5') applyFocusTab('pure');
         else if (k === 'm') switchModel(state.model === 'SLCP' ? 'BLCP' : 'SLCP');
         else if (k === 'h') document.getElementById('btnHidePanels').click();
         else if (k === 'r') document.getElementById('btnResetCam').click();
