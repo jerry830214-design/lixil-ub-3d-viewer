@@ -1929,20 +1929,20 @@
           layers.mep.add(cyl);
         }
         if (isSLCP) {
-          const bz = zBackDry - 0.055;
-          const wz = zBackWet - 0.055;
-          // 乾區後牆背面：由 PS 接出冷水（含馬桶進水）與熱水至面盆
+          const bz = zBackDry - 0.065;
+          const wz = zBackWet - 0.065;
+          // 乾區後牆背面：由 PS 接出冷水（含馬桶進水）與熱水至面盆（冷熱立管左右錯開 6cm 避免重疊）
           addWaterSeg(xLeft + 0.50, raise + 0.92, bz, xRight - 0.305, raise + 0.92, bz, coldWaterMat);
           addWaterSeg(xRight - 0.305, raise + 0.92, bz, xRight - 0.305, raise + 0.24, bz, coldWaterMat);
-          addWaterSeg(xSplit + 0.30, raise + 0.92, bz, xSplit + 0.30, raise + 0.56, bz, coldWaterMat);
-          addWaterSeg(xLeft + 0.50, raise + 0.82, bz, xSplit + 0.30, raise + 0.82, bz, hotWaterMat);
-          addWaterSeg(xSplit + 0.30, raise + 0.82, bz, xSplit + 0.30, raise + 0.56, bz, hotWaterMat);
+          addWaterSeg(xSplit + 0.27, raise + 0.92, bz, xSplit + 0.27, raise + 0.56, bz, coldWaterMat);
+          addWaterSeg(xLeft + 0.50, raise + 0.82, bz, xSplit + 0.33, raise + 0.82, bz, hotWaterMat);
+          addWaterSeg(xSplit + 0.33, raise + 0.82, bz, xSplit + 0.33, raise + 0.56, bz, hotWaterMat);
           // 淋浴後牆背面：由 PS 接至淋浴混水閥
           addWaterSeg(xLeft + 0.44, raise + 1.15, wz, xLeft + 0.44, raise + 0.765, wz, coldWaterMat);
           addWaterSeg(xLeft + 0.52, raise + 1.15, wz, xLeft + 0.52, raise + 0.765, wz, hotWaterMat);
           addMepMarker(0.05, raise + 0.96, bz - 0.04, 0x38bdf8, '給水');
         } else {
-          const bz = -D / 2 - 0.055;
+          const bz = -D / 2 - 0.065;
           const endColdX = isNSPB ? 0.04 : (W / 2 - 0.35);
           const startX = isNSPB ? -0.04 : (-W / 2 + 0.40);
           addWaterSeg(startX, raise + 0.88, bz, endColdX, raise + 0.88, bz, coldWaterMat);
