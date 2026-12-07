@@ -612,10 +612,10 @@
 
     <div class="top-actions">
       <button type="button" class="btn active" id="btnTabNet">① 實內空間</button>
-      <button type="button" class="btn" id="btnTabProd">② 產品外框</button>
-      <button type="button" class="btn" id="btnTabStruct">③ 最小結構空間</button>
-      <button type="button" class="btn" id="btnTabMep">④ 機電對接</button>
-      <button type="button" class="btn" id="btnTabPanPipe">底盤＋管線</button>
+      <button type="button" class="btn" id="btnTabPanPipe">② 底盤＋管線</button>
+      <button type="button" class="btn" id="btnTabProd">③ 產品外框</button>
+      <button type="button" class="btn" id="btnTabStruct">④ 最小結構空間</button>
+      <button type="button" class="btn" id="btnTabMep">⑤ 機電對接</button>
       <button type="button" class="btn" id="btnTabPure">純看外觀</button>
       <button type="button" class="btn" id="btnModeExplode">構造拆解</button>
       <button type="button" class="btn" id="btnToggleMirror">左右鏡像</button>
@@ -625,8 +625,8 @@
         <button type="button" class="btn">⌨ 快捷鍵</button>
         <div class="kbd-pop">
           <strong>簡報鍵盤快捷鍵：</strong><br>
-          <code>1</code> 實內空間 ｜ <code>2</code> 產品外框<br>
-          <code>3</code> 最小結構 ｜ <code>4</code> 機電對接 ｜ <code>5</code> 純看外觀<br>
+          <code>1</code> 實內空間 ｜ <code>2</code> 底盤＋管線<br>
+          <code>3</code> 產品外框 ｜ <code>4</code> 最小結構 ｜ <code>5</code> 機電對接<br>
           <code>M</code> 切換機型 ｜ <code>H</code> 純淨模式 ｜ <code>R</code> 重設視角
         </div>
       </div>
@@ -2170,6 +2170,14 @@
         layers.ceiling.visible = !isPanOnly;
         layers.fixtures.visible = !isPanOnly;
         layers.env.visible = !isPanOnly;
+        layers.pan.traverse(obj => {
+          if (obj.isMesh && obj.material) {
+            obj.material.transparent = true;
+            obj.material.opacity = isPanOnly ? 0.36 : 1.0;
+            obj.material.depthWrite = !isPanOnly;
+            obj.material.needsUpdate = true;
+          }
+        });
         layers.netDims.visible = state.showNetDims;
         layers.prodDims.visible = state.showProdDims;
         layers.grossDims.visible = state.showGrossDims;
@@ -2406,10 +2414,11 @@
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
         const k = e.key.toLowerCase();
         if (k === '1') applyFocusTab('net');
-        else if (k === '2') applyFocusTab('prod');
-        else if (k === '3') applyFocusTab('struct');
-        else if (k === '4') applyFocusTab('mep');
-        else if (k === '5') applyFocusTab('pure');
+        else if (k === '2') applyFocusTab('panpipe');
+        else if (k === '3') applyFocusTab('prod');
+        else if (k === '4') applyFocusTab('struct');
+        else if (k === '5') applyFocusTab('mep');
+        else if (k === '6') applyFocusTab('pure');
         else if (k === 'm') switchModel(state.model === 'SLCP' ? 'BLCP' : 'SLCP');
         else if (k === 'h') document.getElementById('btnHidePanels').click();
         else if (k === 'r') document.getElementById('btnResetCam').click();
