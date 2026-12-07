@@ -1336,18 +1336,38 @@
           psSp.renderOrder = 11;
           layers.subfloor.add(psSp);
 
-          // 依 P16 立面圖 (110 | 690 | 80 | 895 | 195 | 110) 繪製底板下總存水彎與排水橫管
+          // 依 P16 立面圖與原廠汚雜分流設計繪製底板下存水彎與排水管（濕區/乾區地排匯入 VP50A 雜排水管，馬桶獨立走 VP75A 污水管進 PS）
           addTrapCup(xLeft + 0.11, zFront - 0.22, 0.095);
           addTrapCup(xRight - 0.11, 0.05, 0.095);
           addTrapCup(xRight - 0.305, zBackDry + 0.38, 0.085);
 
-          const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.55, 16), pipeMat);
+          const psEntryX = xLeft + 0.25;
+          const mainZ = zBackDry + 0.25;
+          const greySpan = (xRight - 0.11) - Math.min(psEntryX, xLeft + 0.11);
+          const greyCenterX = (Math.min(psEntryX, xLeft + 0.11) + (xRight - 0.11)) / 2;
+          const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, greySpan, 16), pipeMat);
           mainPipe.rotation.z = Math.PI / 2;
-          mainPipe.position.set(0.15, raise * 0.45, zBackDry + 0.25);
-          const wetPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.15, 12), pipeMat);
+          mainPipe.position.set(greyCenterX, raise * 0.48, mainZ);
+
+          const wetLen = (zFront - 0.22) - mainZ;
+          const wetPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, wetLen, 12), pipeMat);
           wetPipe.rotation.x = Math.PI / 2;
-          wetPipe.position.set(xLeft + 0.11, raise * 0.45, zFront - 0.78);
-          layers.subfloor.add(mainPipe, wetPipe);
+          wetPipe.position.set(xLeft + 0.11, raise * 0.48, mainZ + wetLen / 2);
+
+          const dryLen = 0.05 - mainZ;
+          const dryPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, dryLen, 12), pipeMat);
+          dryPipe.rotation.x = Math.PI / 2;
+          dryPipe.position.set(xRight - 0.11, raise * 0.48, mainZ + dryLen / 2);
+
+          const sewSpan = (xRight - 0.305) - psEntryX;
+          const sewPipe = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.038, 0.038, sewSpan, 16),
+            new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.4, side: THREE.DoubleSide })
+          );
+          sewPipe.rotation.z = Math.PI / 2;
+          sewPipe.position.set(psEntryX + sewSpan / 2, raise * 0.38, zBackDry + 0.38);
+
+          layers.subfloor.add(mainPipe, wetPipe, dryPipe, sewPipe);
         } else {
           if (isBLCP) {
             // 依 P11 立面圖 (730 | 920 | 350)：左起 730mm (深 93mm) + 右起 350mm (深 83mm)
