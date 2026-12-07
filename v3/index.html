@@ -1279,6 +1279,8 @@
         corridor.position.set(0, -dropOffset - 0.018, zFront + 0.52);
         layers.env.add(corridor);
 
+        const doorX = isSLCP ? (xSplit + 0.74) : (W * 0.13);
+
         // 1. Subfloor: Legs + Pipes leading to Top-Left PS (SLCP) or Right PS (BLCP)
         const legCoords = isSLCP
           ? [
