@@ -1311,10 +1311,10 @@
 
         if (isSLCP) {
           // Top-Left 管道間 (PS) highlighted with orange accent frame matching the floor plan
-          const psW = 0.84, psD = 0.38;
+          const psW = 0.84, psD = 0.32;
           const psBox = new THREE.Mesh(
             new THREE.BoxGeometry(psW, innerH + raise + 0.25, psD),
-            new THREE.MeshStandardMaterial({ color: 0x334155, transparent: true, opacity: 0.55 })
+            new THREE.MeshStandardMaterial({ color: 0x334155, transparent: true, opacity: state.focusTab === 'mep' ? 0.22 : 0.55, depthWrite: state.focusTab !== 'mep' })
           );
           psBox.position.set(xLeft + psW / 2 + 0.02, (innerH + raise) / 2, zBackDry + psD / 2);
           const psEdge = new THREE.LineSegments(
@@ -1930,16 +1930,18 @@
         }
         if (isSLCP) {
           const bz = zBackDry - 0.065;
-          const wz = zBackWet - 0.065;
+          const wz = zBackWet - 0.045;
           // 乾區後牆背面：由 PS 接出冷水（含馬桶進水）與熱水至面盆（冷熱立管左右錯開 6cm 避免重疊）
           addWaterSeg(xLeft + 0.50, raise + 0.92, bz, xRight - 0.305, raise + 0.92, bz, coldWaterMat);
           addWaterSeg(xRight - 0.305, raise + 0.92, bz, xRight - 0.305, raise + 0.24, bz, coldWaterMat);
           addWaterSeg(xSplit + 0.27, raise + 0.92, bz, xSplit + 0.27, raise + 0.56, bz, coldWaterMat);
           addWaterSeg(xLeft + 0.50, raise + 0.82, bz, xSplit + 0.33, raise + 0.82, bz, hotWaterMat);
           addWaterSeg(xSplit + 0.33, raise + 0.82, bz, xSplit + 0.33, raise + 0.56, bz, hotWaterMat);
-          // 淋浴後牆背面：由 PS 接至淋浴混水閥
+          // 淋浴後牆背面：由 PS 引出冷熱水橫移至淋浴混水閥
+          addWaterSeg(xLeft + 0.18, raise + 1.15, wz, xLeft + 0.44, raise + 1.15, wz, coldWaterMat);
           addWaterSeg(xLeft + 0.44, raise + 1.15, wz, xLeft + 0.44, raise + 0.765, wz, coldWaterMat);
-          addWaterSeg(xLeft + 0.52, raise + 1.15, wz, xLeft + 0.52, raise + 0.765, wz, hotWaterMat);
+          addWaterSeg(xLeft + 0.18, raise + 1.05, wz, xLeft + 0.52, raise + 1.05, wz, hotWaterMat);
+          addWaterSeg(xLeft + 0.52, raise + 1.05, wz, xLeft + 0.52, raise + 0.765, wz, hotWaterMat);
           addMepMarker(0.05, raise + 0.96, bz - 0.04, 0x38bdf8, '給水');
         } else {
           const bz = -D / 2 - 0.065;
@@ -2259,6 +2261,18 @@
             obj.material.opacity = isPanOnly ? 0.36 : 1.0;
             obj.material.depthWrite = !isPanOnly;
             obj.material.needsUpdate = true;
+          }
+        });
+        const isMepView = tab === 'mep';
+        layers.walls.traverse(obj => {
+          if (obj.isMesh && obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(m => {
+              m.transparent = true;
+              m.opacity = isMepView ? 0.46 : 1.0;
+              m.depthWrite = !isMepView;
+              m.needsUpdate = true;
+            });
           }
         });
         layers.netDims.visible = state.showNetDims;
