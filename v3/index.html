@@ -772,7 +772,7 @@
 
   <div id="mepLegend" style="display:none; position:fixed; right:16px; bottom:46px; z-index:20; background:rgba(15,23,42,0.90); border:1px solid rgba(148,163,184,0.28); border-radius:10px; padding:10px 12px; font-size:11.5px; line-height:1.65; color:#e2e8f0; backdrop-filter:blur(8px); max-width:290px; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
     <div style="font-weight:700; color:#38bdf8; margin-bottom:4px; font-size:12px;">機電對接點位說明</div>
-    <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:6px;"></span><strong>給水</strong>：建商一次側冷熱給水（留 10cm）</div>
+    <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:6px;"></span><strong>給水</strong>：後牆背面冷／熱給水管（預留 10cm）</div>
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;margin-right:6px;"></span><strong>PS排水</strong>：同層排水匯入管道間立管</div>
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f97316;margin-right:6px;"></span><strong>電源盒</strong>：天花電源盒（接線不在 UB 範圍）</div>
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:6px;"></span><strong>排風口</strong>：排風出口（對接鋁風管）</div>
@@ -1916,8 +1916,40 @@
           sp.renderOrder = 12;
           layers.mep.add(sp);
         }
-        const waterX = isSLCP ? (xLeft - 0.08) : (-W / 2 - 0.08);
-        addMepMarker(waterX, raise + 0.80, -D / 4, 0x38bdf8, '給水');
+        const coldWaterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.1 });
+        const hotWaterMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.35, metalness: 0.1 });
+        function addWaterSeg(x1, y1, z1, x2, y2, z2, mat) {
+          const p1 = new THREE.Vector3(x1 * mx, y1, z1);
+          const p2 = new THREE.Vector3(x2 * mx, y2, z2);
+          const len = p1.distanceTo(p2);
+          if (len < 0.005) return;
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, len, 10), mat);
+          cyl.position.copy(p1).add(p2).multiplyScalar(0.5);
+          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+          layers.mep.add(cyl);
+        }
+        if (isSLCP) {
+          const bz = zBackDry - 0.055;
+          const wz = zBackWet - 0.055;
+          // 乾區後牆背面：由 PS 接出冷水（含馬桶進水）與熱水至面盆
+          addWaterSeg(xLeft + 0.50, raise + 0.92, bz, xRight - 0.305, raise + 0.92, bz, coldWaterMat);
+          addWaterSeg(xRight - 0.305, raise + 0.92, bz, xRight - 0.305, raise + 0.24, bz, coldWaterMat);
+          addWaterSeg(xSplit + 0.30, raise + 0.92, bz, xSplit + 0.30, raise + 0.56, bz, coldWaterMat);
+          addWaterSeg(xLeft + 0.50, raise + 0.82, bz, xSplit + 0.30, raise + 0.82, bz, hotWaterMat);
+          addWaterSeg(xSplit + 0.30, raise + 0.82, bz, xSplit + 0.30, raise + 0.56, bz, hotWaterMat);
+          // 淋浴後牆背面：由 PS 接至淋浴混水閥
+          addWaterSeg(xLeft + 0.44, raise + 1.15, wz, xLeft + 0.44, raise + 0.765, wz, coldWaterMat);
+          addWaterSeg(xLeft + 0.52, raise + 1.15, wz, xLeft + 0.52, raise + 0.765, wz, hotWaterMat);
+          addMepMarker(0.05, raise + 0.96, bz - 0.04, 0x38bdf8, '給水');
+        } else {
+          const bz = -D / 2 - 0.055;
+          const endColdX = isNSPB ? 0.04 : (W / 2 - 0.35);
+          const startX = isNSPB ? -0.04 : (-W / 2 + 0.40);
+          addWaterSeg(startX, raise + 0.88, bz, endColdX, raise + 0.88, bz, coldWaterMat);
+          addWaterSeg(startX, raise + 0.78, bz, isBLCP ? (-W / 2 + 1.00) : (isSCP ? -W / 2 + 0.40 : 0.04), raise + 0.78, bz, hotWaterMat);
+          if (!isNSPB) addWaterSeg(endColdX, raise + 0.88, bz, endColdX, raise + 0.24, bz, coldWaterMat);
+          addMepMarker(0, raise + 0.94, bz - 0.04, 0x38bdf8, '給水');
+        }
         addMepMarker(isSLCP ? (xLeft + 0.25) : (W / 2 + 0.08), raise * 0.45, isSLCP ? (zBackDry + 0.25) : -0.15, 0xf59e0b, 'PS排水');
         addMepMarker(0.24, raise + wallH + 0.06, -D / 4, 0xf97316, '電源盒');
         addMepMarker(isSLCP ? (xLeft + 0.44) : (-W / 2 + 0.45), raise + wallH + 0.24, isSLCP ? (zFront - 0.34) : 0.25, 0x10b981, '排風口');
