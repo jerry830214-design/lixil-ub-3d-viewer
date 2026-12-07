@@ -1279,16 +1279,6 @@
         corridor.position.set(0, -dropOffset - 0.018, zFront + 0.52);
         layers.env.add(corridor);
 
-        // Doorway threshold vertical bar indicator (in front of right dry-zone doorway)
-        const diffH = Math.max(0.01, raise + dropOffset);
-        const doorX = isSLCP ? (xSplit + 0.74) : (W * 0.13);
-        const stepBar = new THREE.Mesh(
-          new THREE.BoxGeometry(0.06, diffH, 0.06),
-          new THREE.MeshStandardMaterial({ color: state.dropCm === 0 ? 0xf59e0b : 0x10b981 })
-        );
-        stepBar.position.set(doorX, -dropOffset + diffH / 2, zFront + 0.08);
-        layers.env.add(stepBar);
-
         // 1. Subfloor: Legs + Pipes leading to Top-Left PS (SLCP) or Right PS (BLCP)
         const legCoords = isSLCP
           ? [
