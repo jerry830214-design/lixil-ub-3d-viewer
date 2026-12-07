@@ -615,6 +615,7 @@
       <button type="button" class="btn" id="btnTabProd">② 產品外框</button>
       <button type="button" class="btn" id="btnTabStruct">③ 最小結構空間</button>
       <button type="button" class="btn" id="btnTabMep">④ 機電對接</button>
+      <button type="button" class="btn" id="btnTabPanPipe">底盤＋管線</button>
       <button type="button" class="btn" id="btnTabPure">純看外觀</button>
       <button type="button" class="btn" id="btnModeExplode">構造拆解</button>
       <button type="button" class="btn" id="btnToggleMirror">左右鏡像</button>
@@ -2155,14 +2156,20 @@
         document.getElementById('btnTabProd').classList.toggle('active', tab === 'prod');
         document.getElementById('btnTabStruct').classList.toggle('active', tab === 'struct');
         document.getElementById('btnTabMep').classList.toggle('active', tab === 'mep');
+        document.getElementById('btnTabPanPipe').classList.toggle('active', tab === 'panpipe');
         document.getElementById('btnTabPure').classList.toggle('active', isPure);
         document.getElementById('btnModeExplode').classList.toggle('active', state.targetExplode > 0);
         document.getElementById('btnToggleMirror').classList.toggle('active', state.mirrored);
         document.getElementById('btnToggleCutaway').classList.toggle('active', state.cutaway);
-        document.getElementById('calloutPanel').classList.toggle('hidden', isPure || state.panelsHidden);
+        document.getElementById('calloutPanel').classList.toggle('hidden', isPure || tab === 'panpipe' || state.panelsHidden);
         document.getElementById('mepLegend').style.display = (tab === 'mep') ? 'block' : 'none';
         interiorLight.intensity = 1.35;
         wetLight.intensity = state.model === 'SLCP' ? 1.15 : 0.75;
+        const isPanOnly = tab === 'panpipe';
+        layers.walls.visible = !isPanOnly;
+        layers.ceiling.visible = !isPanOnly;
+        layers.fixtures.visible = !isPanOnly;
+        layers.env.visible = !isPanOnly;
         layers.netDims.visible = state.showNetDims;
         layers.prodDims.visible = state.showProdDims;
         layers.grossDims.visible = state.showGrossDims;
@@ -2181,11 +2188,17 @@
         state.showMep = (tab === 'mep');
         state.showArch = (tab === 'struct' || tab === 'mep');
         document.getElementById('chkShowEnv').checked = state.showArch;
-        if (tab === 'pure') {
+        if (tab === 'pure' || tab === 'panpipe') {
           state.focusedLayer = null;
           document.querySelectorAll('.layer-item').forEach(i => i.classList.remove('focused'));
           applyLayerFocusOpacity();
           resetExplodeUI(0);
+        }
+        if (tab === 'panpipe') {
+          state.viewMode = 'orbit';
+          yaw = 0.52;
+          pitch = 0.24;
+          dist = isMobile() ? 5.0 : 3.9;
         }
         buildUnitBath();
         updateViewUI();
@@ -2195,6 +2208,7 @@
       document.getElementById('btnTabProd').addEventListener('click', () => applyFocusTab('prod'));
       document.getElementById('btnTabStruct').addEventListener('click', () => applyFocusTab('struct'));
       document.getElementById('btnTabMep').addEventListener('click', () => applyFocusTab('mep'));
+      document.getElementById('btnTabPanPipe').addEventListener('click', () => applyFocusTab('panpipe'));
       document.getElementById('btnTabPure').addEventListener('click', () => applyFocusTab('pure'));
 
       document.getElementById('btnToggleMirror').addEventListener('click', () => {
