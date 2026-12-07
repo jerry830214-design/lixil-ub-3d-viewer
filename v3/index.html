@@ -1128,6 +1128,7 @@
         xray: new THREE.Group(),
         env: new THREE.Group(),
         mep: new THREE.Group(),
+        pipeLabels: new THREE.Group(),
         netDims: new THREE.Group(),
         prodDims: new THREE.Group(),
         grossDims: new THREE.Group()
@@ -1369,6 +1370,31 @@
           sewPipe.position.set(psEntryX + sewSpan / 2, raise * 0.38, zBackDry + 0.38);
 
           layers.subfloor.add(mainPipe, wetPipe, dryPipe, sewPipe);
+
+          function addPipeTag(px, py, pz, colorHex, text) {
+            const cv = document.createElement('canvas');
+            const ctx = cv.getContext('2d');
+            const fontSpec = 'bold 22px "Microsoft JhengHei", sans-serif';
+            ctx.font = fontSpec;
+            const tw = Math.ceil(ctx.measureText(text).width);
+            cv.width = Math.max(180, tw + 36);
+            cv.height = 50;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0');
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(4, 4, cv.width - 8, 42, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = fontSpec;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, cv.width / 2, 26);
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
+            sp.position.set(px * (state.mirrored ? -1 : 1), py, pz);
+            sp.scale.set(0.145 * (cv.width / cv.height), 0.145, 1);
+            sp.renderOrder = 13;
+            layers.pipeLabels.add(sp);
+          }
+          addPipeTag(0.35, raise + 0.12, mainZ - 0.18, 0xf59e0b, '雜排水/廢水管 (VP50A)');
+          addPipeTag(0.08, raise + 0.12, zBackDry + 0.56, 0xea580c, '糞管/馬桶 (VP75A)');
         } else {
           if (isBLCP) {
             // 依 P11 立面圖 (730 | 920 | 350)：左起 730mm (深 93mm) + 右起 350mm (深 83mm)
@@ -1387,6 +1413,31 @@
           mainPipe.rotation.z = Math.PI / 2;
           mainPipe.position.set(0, raise * 0.45, -0.15);
           layers.subfloor.add(mainPipe);
+
+          function addPipeTagOther(px, py, pz, colorHex, text) {
+            const cv = document.createElement('canvas');
+            const ctx = cv.getContext('2d');
+            const fontSpec = 'bold 22px "Microsoft JhengHei", sans-serif';
+            ctx.font = fontSpec;
+            const tw = Math.ceil(ctx.measureText(text).width);
+            cv.width = Math.max(180, tw + 36);
+            cv.height = 50;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0');
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(4, 4, cv.width - 8, 42, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = fontSpec;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, cv.width / 2, 26);
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
+            sp.position.set(px * (state.mirrored ? -1 : 1), py, pz);
+            sp.scale.set(0.145 * (cv.width / cv.height), 0.145, 1);
+            sp.renderOrder = 13;
+            layers.pipeLabels.add(sp);
+          }
+          addPipeTagOther(-W * 0.18, raise + 0.12, -0.25, 0xf59e0b, '雜排水/廢水管 (VP50A)');
+          if (!isNSPB) addPipeTagOther(W / 2 - 0.35, raise + 0.12, -D / 2 + 0.56, 0xea580c, '糞管/馬桶 (VP75A)');
         }
 
         // 2. Waterproof Pan + Floor finish + Square Drains
@@ -2181,6 +2232,7 @@
         layers.netDims.visible = state.showNetDims;
         layers.prodDims.visible = state.showProdDims;
         layers.grossDims.visible = state.showGrossDims;
+        layers.pipeLabels.visible = isPanOnly;
         layers.mep.visible = state.showMep;
         document.getElementById('hintPill').textContent = isMobile()
           ? '單指拖曳旋轉｜雙指開合縮放｜上方依序切換：實內空間 → 產品外框 → 最小結構'
