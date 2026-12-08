@@ -181,6 +181,39 @@
       pointer-events: none;
     }
 
+    .side-toggle-tab {
+      position: fixed;
+      top: 50%;
+      left: 356px;
+      transform: translateY(-50%);
+      z-index: 16;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      color: var(--text-secondary);
+      padding: 14px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+      transition: left 0.3s ease, color 0.2s, border-color 0.2s, background 0.2s;
+      box-shadow: 4px 0 16px rgba(0,0,0,0.3);
+    }
+    .side-toggle-tab:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .side-toggle-tab.collapsed {
+      left: 0;
+      border-left: 1px solid var(--border);
+      color: var(--accent);
+      padding: 14px 9px;
+    }
+    .mobile-only-btn { display: none; }
+
     .section-title {
       font-size: 11.5px;
       font-weight: 700;
@@ -547,6 +580,8 @@
         font-size: 11px;
       }
       .kbd-tip { display: none; }
+      .side-toggle-tab { display: none; }
+      .mobile-only-btn { display: inline-flex; }
       .side-panel {
         top: auto;
         bottom: 42px;
@@ -616,7 +651,7 @@
       <button type="button" class="btn" id="btnTabStruct">④ 最小結構空間</button>
       <button type="button" class="btn" id="btnTabMep">⑤ 機電對接</button>
       <button type="button" class="btn" id="btnModeExplode">構造拆解</button>
-      <button type="button" class="btn" id="btnHidePanels">純淨展示</button>
+      <button type="button" class="btn mobile-only-btn" id="btnHidePanels">⚙ 規格設定</button>
       <div class="kbd-tip">
         <button type="button" class="btn" title="鍵盤快捷鍵" style="padding:7px 10px;">?</button>
         <div class="kbd-pop">
@@ -751,6 +786,7 @@
       </div>
     </details>
   </aside>
+  <button type="button" class="side-toggle-tab" id="btnSideToggle" title="收合／展開設定面板 (H)">◀ 收合</button>
 
   <aside class="callout-panel" id="calloutPanel">
     <div class="section-title" style="margin-bottom:2px;">五大構造層（點擊聚焦該層）</div>
@@ -776,6 +812,7 @@
     </div>
     <button type="button" class="btn" id="btnClearFocus" style="width:100%; justify-content:center; margin-top:2px;">顯示全部構造層</button>
   </aside>
+  <button type="button" class="side-toggle-tab" id="btnSideToggle" title="收合／展開設定面板 (H)">◀ 收合</button>
 
   <div id="mepLegend" style="display:none; position:fixed; right:16px; bottom:46px; z-index:20; background:rgba(15,23,42,0.90); border:1px solid rgba(148,163,184,0.28); border-radius:10px; padding:10px 12px; font-size:11.5px; line-height:1.65; color:#e2e8f0; backdrop-filter:blur(8px); max-width:290px; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
     <div style="font-weight:700; color:#38bdf8; margin-bottom:4px; font-size:12px;">機電對接點位說明</div>
@@ -2341,26 +2378,22 @@
         buildUnitBath();
       });
 
-      document.getElementById('btnHidePanels').addEventListener('click', e => {
-        state.panelsHidden = !state.panelsHidden;
-        document.getElementById('sidePanel').classList.toggle('hidden', state.panelsHidden);
-        document.getElementById('brandBox').classList.toggle('compact', state.panelsHidden);
-        e.currentTarget.classList.toggle('active', state.panelsHidden);
-        if (!isMobile()) {
-          if (state.panelsHidden) {
-            applyFocusTab('pure');
-          } else {
-            applyFocusTab(prevFocusTab || 'net');
-          }
-        } else {
-          updateViewUI();
-        }
-        e.currentTarget.textContent = isMobile()
-          ? (state.panelsHidden ? '⚙ 規格設定' : '✕ 收合規格')
-          : (state.panelsHidden ? '顯示控制面板' : '純淨展示');
-      });
+      function setPanelsHidden(hidden) {
+        state.panelsHidden = hidden;
+        document.getElementById('sidePanel').classList.toggle('hidden', hidden);
+        document.getElementById('brandBox').classList.toggle('compact', hidden);
+        const sideBtn = document.getElementById('btnSideToggle');
+        sideBtn.classList.toggle('collapsed', hidden);
+        sideBtn.textContent = hidden ? '▶ 展開' : '◀ 收合';
+        const mobBtn = document.getElementById('btnHidePanels');
+        mobBtn.classList.toggle('active', hidden);
+        mobBtn.textContent = hidden ? '⚙ 規格設定' : '✕ 收合規格';
+        updateViewUI();
+      }
+      document.getElementById('btnSideToggle').addEventListener('click', () => setPanelsHidden(!state.panelsHidden));
+      document.getElementById('btnHidePanels').addEventListener('click', () => setPanelsHidden(!state.panelsHidden));
       document.getElementById('btnCloseSidePanel').addEventListener('click', () => {
-        if (!state.panelsHidden) document.getElementById('btnHidePanels').click();
+        if (!state.panelsHidden) setPanelsHidden(true);
       });
 
       // Audience, Model, Depth, InnerHeight, WallMode, Drop selectors
@@ -2527,7 +2560,7 @@
         else if (k === '5') applyFocusTab('mep');
         else if (k === 'e') document.getElementById('btnModeExplode').click();
         else if (k === 'm') switchModel(state.model === 'SLCP' ? 'BLCP' : 'SLCP');
-        else if (k === 'h') document.getElementById('btnHidePanels').click();
+        else if (k === 'h') setPanelsHidden(!state.panelsHidden);
         else if (k === 'r') document.getElementById('btnResetCam').click();
       });
 
