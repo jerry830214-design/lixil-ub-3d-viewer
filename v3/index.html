@@ -616,18 +616,15 @@
       <button type="button" class="btn" id="btnTabProd">③ 產品外框</button>
       <button type="button" class="btn" id="btnTabStruct">④ 最小結構空間</button>
       <button type="button" class="btn" id="btnTabMep">⑤ 機電對接</button>
-      <button type="button" class="btn" id="btnTabPure">純看外觀</button>
       <button type="button" class="btn" id="btnModeExplode">構造拆解</button>
-      <button type="button" class="btn" id="btnToggleMirror">左右鏡像</button>
-      <button type="button" class="btn active" id="btnToggleCutaway">前牆剖面</button>
-      <button type="button" class="btn" id="btnHidePanels">簡報純淨模式</button>
+      <button type="button" class="btn" id="btnHidePanels">純淨展示</button>
       <div class="kbd-tip">
-        <button type="button" class="btn">⌨ 快捷鍵</button>
+        <button type="button" class="btn" title="鍵盤快捷鍵" style="padding:7px 10px;">?</button>
         <div class="kbd-pop">
           <strong>簡報鍵盤快捷鍵：</strong><br>
           <code>1</code> 實內空間 ｜ <code>2</code> 底盤＋管線<br>
           <code>3</code> 產品外框 ｜ <code>4</code> 最小結構 ｜ <code>5</code> 機電對接<br>
-          <code>M</code> 切換機型 ｜ <code>H</code> 純淨模式 ｜ <code>R</code> 重設視角
+          <code>E</code> 構造拆解 ｜ <code>M</code> 切換機型 ｜ <code>H</code> 純淨展示 ｜ <code>R</code> 重設視角
         </div>
       </div>
     </div>
@@ -668,44 +665,55 @@
         <button type="button" class="seg-btn" data-dropcm="15">降板 15</button>
         <button type="button" class="seg-btn" data-dropcm="20">降板 20</button>
       </div>
-      <div class="seg-grid" style="margin-bottom:6px;">
+      <div class="seg-grid" style="margin-bottom:2px;">
         <button type="button" class="seg-btn active" data-wallenv="partition">一般隔間（+5 / 給水+10）</button>
         <button type="button" class="seg-btn" data-wallenv="rc3">三面 RC 牆（全 +10cm）</button>
       </div>
-      <label class="check-row" style="margin-bottom:2px;">
-        <span>顯示 3D 半透明建築結構框</span>
-        <input type="checkbox" id="chkShowEnv" />
-      </label>
     </div>
 
-    <div>
-      <div class="section-title">3. 設計師樑位 × 樑下淨高模擬</div>
-      <div class="seg-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:6px;">
-        <button type="button" class="seg-btn" data-beam="back">後牆樑</button>
-        <button type="button" class="seg-btn" data-beam="left">左牆樑</button>
-        <button type="button" class="seg-btn" data-beam="right">右牆樑</button>
-        <button type="button" class="seg-btn" data-beam="front">前牆樑</button>
-      </div>
-      <div class="eng-input-row">
-        <span>樑下淨高（走道面起 cm）</span>
-        <input type="number" class="eng-num-input" id="inpBeamClear" value="265" min="200" max="380" step="5" />
-      </div>
-      <div class="eng-input-row">
-        <span>大樑寬度（cm）</span>
-        <input type="number" class="eng-num-input" id="inpBeamWidth" value="40" min="20" max="80" step="5" />
-      </div>
-    </div>
+    <details class="color-fold" id="advEngFold">
+      <summary>
+        <span>⚙ 進階工地條件（樑位・PS距離・鏡像／剖面）</span>
+        <span style="font-size:10px; color:var(--text-secondary);">▾</span>
+      </summary>
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <div class="section-title">設計師樑位 × 樑下淨高模擬</div>
+          <div class="seg-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:6px;">
+            <button type="button" class="seg-btn" data-beam="back">後牆樑</button>
+            <button type="button" class="seg-btn" data-beam="left">左牆樑</button>
+            <button type="button" class="seg-btn" data-beam="right">右牆樑</button>
+            <button type="button" class="seg-btn" data-beam="front">前牆樑</button>
+          </div>
+          <div class="eng-input-row">
+            <span>樑下淨高（走道面起 cm）</span>
+            <input type="number" class="eng-num-input" id="inpBeamClear" value="265" min="200" max="380" step="5" />
+          </div>
+          <div class="eng-input-row">
+            <span>大樑寬度（cm）</span>
+            <input type="number" class="eng-num-input" id="inpBeamWidth" value="40" min="20" max="80" step="5" />
+          </div>
+        </div>
 
-    <div>
-      <div class="section-title">4. PS 管道間距離（洩水坡度高程連動）</div>
-      <div class="seg-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:6px;">
-        <button type="button" class="seg-btn active" data-psdist="1">≤1m 標準</button>
-        <button type="button" class="seg-btn" data-psdist="1.5">1.5m +1</button>
-        <button type="button" class="seg-btn" data-psdist="2">2m +2cm</button>
-        <button type="button" class="seg-btn" data-psdist="3">3m +4cm</button>
+        <div>
+          <div class="section-title">PS 管道間距離（洩水坡度高程連動）</div>
+          <div class="seg-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:6px;">
+            <button type="button" class="seg-btn active" data-psdist="1">≤1m 標準</button>
+            <button type="button" class="seg-btn" data-psdist="1.5">1.5m +1</button>
+            <button type="button" class="seg-btn" data-psdist="2">2m +2cm</button>
+            <button type="button" class="seg-btn" data-psdist="3">3m +4cm</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="seg-grid">
+            <button type="button" class="btn" id="btnToggleMirror" style="justify-content:center;">左右鏡像</button>
+            <button type="button" class="btn active" id="btnToggleCutaway" style="justify-content:center;">前牆剖面</button>
+          </div>
+          <button type="button" class="btn" id="btnResetCam" style="width:100%; justify-content:center;">重設預設視角</button>
+        </div>
       </div>
-      <button type="button" class="btn" id="btnResetCam" style="width:100%; justify-content:center;">重設預設視角</button>
-    </div>
+    </details>
 
     <div class="status-banner status-green" id="engStatusBanner"></div>
     <div class="spec-box" id="specSummaryBox"></div>
@@ -777,8 +785,8 @@
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f97316;margin-right:6px;"></span><strong>電源盒</strong>：天花電源盒（接線不在 UB 範圍）</div>
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:6px;"></span><strong>排風口</strong>：排風出口（對接鋁風管）</div>
   </div>
-  <div class="hint-pill" id="hintPill">滑鼠左鍵拖曳旋轉｜滾輪縮放｜上方可切換「格局套圖 / 機電對接 / 實內空間 / 純看外觀」</div>
-  <div class="copyright-badge">© 2026 伸達股份有限公司<span class="copy-en"> 版權所有</span>｜實際狀況仍以現場評估為主</div>
+  <div class="hint-pill" id="hintPill">滑鼠左鍵拖曳旋轉｜滾輪縮放｜上方可切換「實內空間 / 底盤＋管線 / 產品外框 / 最小結構 / 機電對接」</div>
+  <div class="copyright-badge">© 2026 伸達股份有限公司<span class="copy-en"> 版權所有</span>｜僅供初步模擬示意，實際以現場丈量及原廠圖審為準</div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
   <script>
@@ -2234,6 +2242,7 @@
         state.targetExplode = val;
       }
 
+      let prevFocusTab = 'net';
       function updateViewUI() {
         const tab = state.focusTab;
         const isPure = tab === 'pure';
@@ -2242,12 +2251,11 @@
         document.getElementById('btnTabStruct').classList.toggle('active', tab === 'struct');
         document.getElementById('btnTabMep').classList.toggle('active', tab === 'mep');
         document.getElementById('btnTabPanPipe').classList.toggle('active', tab === 'panpipe');
-        document.getElementById('btnTabPure').classList.toggle('active', isPure);
         document.getElementById('btnModeExplode').classList.toggle('active', state.targetExplode > 0);
         document.getElementById('btnToggleMirror').classList.toggle('active', state.mirrored);
         document.getElementById('btnToggleCutaway').classList.toggle('active', state.cutaway);
-        document.getElementById('calloutPanel').classList.toggle('hidden', isPure || tab === 'panpipe' || state.panelsHidden);
-        document.getElementById('mepLegend').style.display = (tab === 'mep') ? 'block' : 'none';
+        document.getElementById('calloutPanel').classList.toggle('hidden', isPure || tab === 'panpipe' || state.panelsHidden || state.targetExplode === 0);
+        document.getElementById('mepLegend').style.display = (tab === 'mep' && !state.panelsHidden) ? 'block' : 'none';
         interiorLight.intensity = 1.35;
         wetLight.intensity = state.model === 'SLCP' ? 1.15 : 0.75;
         const isPanOnly = tab === 'panpipe';
@@ -2286,6 +2294,7 @@
       }
 
       function applyFocusTab(tab) {
+        if (tab !== 'pure') prevFocusTab = tab;
         state.focusTab = tab;
         state.audience = tab === 'pure' ? 'B2C' : 'B2B';
         state.showNetDims = (tab === 'net');
@@ -2293,7 +2302,6 @@
         state.showGrossDims = (tab === 'struct');
         state.showMep = (tab === 'mep');
         state.showArch = (tab === 'struct' || tab === 'mep');
-        document.getElementById('chkShowEnv').checked = state.showArch;
         if (tab === 'pure' || tab === 'panpipe') {
           state.focusedLayer = null;
           document.querySelectorAll('.layer-item').forEach(i => i.classList.remove('focused'));
@@ -2315,7 +2323,6 @@
       document.getElementById('btnTabStruct').addEventListener('click', () => applyFocusTab('struct'));
       document.getElementById('btnTabMep').addEventListener('click', () => applyFocusTab('mep'));
       document.getElementById('btnTabPanPipe').addEventListener('click', () => applyFocusTab('panpipe'));
-      document.getElementById('btnTabPure').addEventListener('click', () => applyFocusTab('pure'));
 
       document.getElementById('btnToggleMirror').addEventListener('click', () => {
         state.mirrored = !state.mirrored;
@@ -2338,12 +2345,20 @@
       document.getElementById('btnHidePanels').addEventListener('click', e => {
         state.panelsHidden = !state.panelsHidden;
         document.getElementById('sidePanel').classList.toggle('hidden', state.panelsHidden);
-        document.getElementById('calloutPanel').classList.toggle('hidden', state.panelsHidden);
         document.getElementById('brandBox').classList.toggle('compact', state.panelsHidden);
         e.currentTarget.classList.toggle('active', state.panelsHidden);
+        if (!isMobile()) {
+          if (state.panelsHidden) {
+            applyFocusTab('pure');
+          } else {
+            applyFocusTab(prevFocusTab || 'net');
+          }
+        } else {
+          updateViewUI();
+        }
         e.currentTarget.textContent = isMobile()
           ? (state.panelsHidden ? '⚙ 規格設定' : '✕ 收合規格')
-          : (state.panelsHidden ? '顯示控制面板' : '簡報純淨模式');
+          : (state.panelsHidden ? '顯示控制面板' : '純淨展示');
       });
       document.getElementById('btnCloseSidePanel').addEventListener('click', () => {
         if (!state.panelsHidden) document.getElementById('btnHidePanels').click();
@@ -2443,11 +2458,6 @@
         });
       });
 
-      document.getElementById('chkShowEnv').addEventListener('change', e => {
-        state.showArch = e.target.checked;
-        buildUnitBath();
-      });
-
       document.getElementById('inpRoomHeight').addEventListener('input', e => {
         const v = parseInt(e.target.value, 10);
         if (!isNaN(v) && v >= 180) { state.roomHeightCm = v; buildUnitBath(); }
@@ -2516,7 +2526,7 @@
         else if (k === '3') applyFocusTab('prod');
         else if (k === '4') applyFocusTab('struct');
         else if (k === '5') applyFocusTab('mep');
-        else if (k === '6') applyFocusTab('pure');
+        else if (k === 'e') document.getElementById('btnModeExplode').click();
         else if (k === 'm') switchModel(state.model === 'SLCP' ? 'BLCP' : 'SLCP');
         else if (k === 'h') document.getElementById('btnHidePanels').click();
         else if (k === 'r') document.getElementById('btnResetCam').click();
