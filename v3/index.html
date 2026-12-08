@@ -812,7 +812,6 @@
     </div>
     <button type="button" class="btn" id="btnClearFocus" style="width:100%; justify-content:center; margin-top:2px;">顯示全部構造層</button>
   </aside>
-  <button type="button" class="side-toggle-tab" id="btnSideToggle" title="收合／展開設定面板 (H)">◀ 收合</button>
 
   <div id="mepLegend" style="display:none; position:fixed; right:16px; bottom:46px; z-index:20; background:rgba(15,23,42,0.90); border:1px solid rgba(148,163,184,0.28); border-radius:10px; padding:10px 12px; font-size:11.5px; line-height:1.65; color:#e2e8f0; backdrop-filter:blur(8px); max-width:290px; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
     <div style="font-weight:700; color:#38bdf8; margin-bottom:4px; font-size:12px;">機電對接點位說明</div>
@@ -821,7 +820,6 @@
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f97316;margin-right:6px;"></span><strong>電源盒</strong>：天花電源盒（接線不在 UB 範圍）</div>
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:6px;"></span><strong>排風口</strong>：排風出口（對接鋁風管）</div>
   </div>
-  <div class="hint-pill" id="hintPill">滑鼠左鍵拖曳旋轉｜滾輪縮放｜上方可切換「實內空間 / 底盤＋管線 / 產品外框 / 最小結構 / 機電對接」</div>
   <div class="copyright-badge">© 2026 伸達股份有限公司<span class="copy-en"> 版權所有</span>｜僅供初步模擬示意，實際以現場丈量及原廠圖審為準</div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
@@ -2324,9 +2322,6 @@
         layers.grossDims.visible = state.showGrossDims;
         layers.pipeLabels.visible = isPanOnly;
         layers.mep.visible = state.showMep;
-        document.getElementById('hintPill').textContent = isMobile()
-          ? '單指拖曳旋轉｜雙指開合縮放｜上方依序切換：實內空間 → 產品外框 → 最小結構'
-          : '滑鼠左鍵拖曳旋轉｜滾輪縮放｜上方依序簡報：① 實內空間 → ② 產品外框 → ③ 最小結構空間 → ④ 機電對接';
       }
 
       function applyFocusTab(tab) {
