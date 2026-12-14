@@ -624,6 +624,41 @@
       }
       .copyright-badge .copy-en { display: none; }
     }
+      .hud-height-card {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      z-index: 22;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      min-width: 220px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      pointer-events: none;
+      transition: right 0.2s ease, opacity 0.2s ease;
+    }
+    .hud-height-card.shifted { right: 296px; }
+    .hud-height-card.hidden { opacity: 0; pointer-events: none; }
+    .hud-height-card .hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(148,163,184,0.2);
+      padding-bottom: 3px;
+    }
+    .hud-row { display: flex; justify-content: space-between; gap: 10px; }
+    .hud-row strong { color: #f8fafc; }
+    @media (max-width: 768px) {
+      .hud-height-card { top: auto; bottom: 52px; right: 10px; left: auto; min-width: 185px; font-size: 10px; padding: 7px 9px; }
+    }
   </style>
 </head>
 <body>
@@ -651,6 +686,7 @@
       <button type="button" class="btn" id="btnTabStruct">④ 最小結構空間</button>
       <button type="button" class="btn" id="btnTabMep">⑤ 機電對接</button>
       <button type="button" class="btn" id="btnModeExplode">構造拆解</button>
+      <button type="button" class="btn active" id="btnToggleCutaway">前牆剖面</button>
       <button type="button" class="btn mobile-only-btn" id="btnHidePanels">⚙ 規格設定</button>
       <div class="kbd-tip">
         <button type="button" class="btn" title="鍵盤快捷鍵" style="padding:7px 10px;">?</button>
@@ -670,13 +706,15 @@
       <button type="button" class="btn" id="btnCloseSidePanel" style="padding:4px 10px;font-size:11px;">✕ 收合</button>
     </div>
     <div>
-      <div class="section-title">1. 機型與尺寸規格</div>
+      <div class="section-title">1. 產品系列 × Size Code 規格</div>
       <div class="seg-grid" style="margin-bottom:6px;">
-        <button type="button" class="seg-btn active" data-model="SLCP">SLCP 1621A<br><span style="font-size:10px;font-weight:400;">L型雙區 208×160/120</span></button>
-        <button type="button" class="seg-btn" data-model="BLCP">BLCP 1620<br><span style="font-size:10px;font-weight:400;">三件式浴缸 200×160</span></button>
-        <button type="button" class="seg-btn" data-model="SCP">SCP 1216<br><span style="font-size:10px;font-weight:400;">兩件式淋浴馬桶 160×120</span></button>
-        <button type="button" class="seg-btn" data-model="NSPB">NSPB 0812 (NS)<br><span style="font-size:10px;font-weight:400;">一件式淋浴 80×120</span></button>
+        <button type="button" class="seg-btn active" data-model="SLCP">SLCP<br><span style="font-size:10px;font-weight:400;">台灣專屬乾濕分離</span></button>
+        <button type="button" class="seg-btn" data-model="BLCP">BLCP<br><span style="font-size:10px;font-weight:400;">飯店三件式浴缸</span></button>
+        <button type="button" class="seg-btn" data-model="SCP">SCP<br><span style="font-size:10px;font-weight:400;">小宅兩件式</span></button>
+        <button type="button" class="seg-btn" data-model="NSPB">NSPB<br><span style="font-size:10px;font-weight:400;">微型純淋浴</span></button>
       </div>
+      <div class="spec-box" id="seriesDescBox" style="margin-bottom:6px; padding:5px 8px; font-size:11px; color:#bae6fd;"></div>
+      <div id="sizeCodeGrid" class="seg-grid tri" style="margin-bottom:6px;"></div>
       <div class="spec-box" id="slcpDepthWrap" style="margin-bottom:6px; padding:6px 9px; font-size:11px;">
         <strong>L 型實內淨尺寸（NS0812＋NS1216）</strong>：左側淋浴 80×120 cm ＋ 右側乾區 120×160 cm（連結實內總寬 208 cm），左上角內縮處為<strong>管道間 80×40 cm</strong>。
       </div>
@@ -685,6 +723,26 @@
         <button type="button" class="seg-btn" data-inner="210">內高 210</button>
         <button type="button" class="seg-btn active" data-inner="220">內高 220</button>
       </div>
+    </div>
+
+    <div>
+      <div class="section-title">1B. 門型與開門配置（RL / RC / LR / LC）</div>
+      <div class="seg-grid tri" style="margin-bottom:5px;">
+        <button type="button" class="seg-btn" data-doortype="outward">標準外開門</button>
+        <button type="button" class="seg-btn" data-doortype="inward">內開易潔門</button>
+        <button type="button" class="seg-btn" data-doortype="folding">黑框折疊門</button>
+      </div>
+      <div class="seg-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:6px;">
+        <button type="button" class="seg-btn active" data-doorcfg="RL" title="R配置(濕左乾右) + 右外牆鉸鏈">RL</button>
+        <button type="button" class="seg-btn" data-doorcfg="RC" title="R配置(濕左乾右) + 中央側鉸鏈">RC</button>
+        <button type="button" class="seg-btn" data-doorcfg="LR" title="L配置(鏡像乾左濕右) + 左外牆鉸鏈">LR</button>
+        <button type="button" class="seg-btn" data-doorcfg="LC" title="L配置(鏡像乾左濕右) + 中央側鉸鏈">LC</button>
+      </div>
+      <div id="doorCfgPreview" style="display:flex; align-items:center; gap:10px; padding:7px 9px; border-radius:8px; background:rgba(15,23,42,0.65); border:1px solid rgba(56,189,248,0.22);">
+        <svg id="doorCfgSvg" viewBox="0 0 120 74" width="108" height="66" style="flex-shrink:0;"></svg>
+        <div id="doorCfgDesc" style="font-size:10.5px; line-height:1.45; color:#cbd5e1;"></div>
+      </div>
+      <div id="optWarnNote" style="display:none; margin-top:5px; font-size:10.5px; color:#fcd34d; background:rgba(245,158,11,0.12); padding:5px 8px; border-radius:6px; border-left:2px solid #f59e0b;"></div>
     </div>
 
     <div>
@@ -739,12 +797,9 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <div class="seg-grid">
-            <button type="button" class="btn" id="btnToggleMirror" style="justify-content:center;">左右鏡像</button>
-            <button type="button" class="btn active" id="btnToggleCutaway" style="justify-content:center;">前牆剖面</button>
-          </div>
-          <button type="button" class="btn" id="btnResetCam" style="width:100%; justify-content:center;">重設預設視角</button>
+        <div class="seg-grid">
+          <button type="button" class="btn" id="btnToggleMirror" style="justify-content:center;">左右鏡像</button>
+          <button type="button" class="btn" id="btnResetCam" style="justify-content:center;">重設預設視角</button>
         </div>
       </div>
     </details>
@@ -813,6 +868,13 @@
     <button type="button" class="btn" id="btnClearFocus" style="width:100%; justify-content:center; margin-top:2px;">顯示全部構造層</button>
   </aside>
 
+    <div class="hud-height-card" id="hudHeightCard">
+    <div class="hud-head"><span>標準安裝高度 HUD</span><span id="hudStatusDot">🟢 合格</span></div>
+    <div class="hud-row"><span>規格：</span><strong id="hudModelSize">SLCP 1621A</strong></div>
+    <div class="hud-row"><span>總架高（含PS）：</span><strong id="hudRaise">20 cm</strong></div>
+    <div class="hud-row"><span>門口高低差：</span><strong id="hudThreshold">20 cm</strong></div>
+    <div class="hud-row"><span>總需樑下淨高：</span><strong id="hudReqH">274 cm</strong></div>
+  </div>
   <div id="mepLegend" style="display:none; position:fixed; right:16px; bottom:46px; z-index:20; background:rgba(15,23,42,0.90); border:1px solid rgba(148,163,184,0.28); border-radius:10px; padding:10px 12px; font-size:11.5px; line-height:1.65; color:#e2e8f0; backdrop-filter:blur(8px); max-width:290px; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
     <div style="font-weight:700; color:#38bdf8; margin-bottom:4px; font-size:12px;">機電對接點位說明</div>
     <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-right:6px;"></span><strong>給水</strong>：後牆背面冷／熱給水管（預留 10cm）</div>
@@ -851,11 +913,48 @@
         { code: 'LE301', name: '極簡霧白（霧面）', hex: 0xf0efed, tex: 'plain', gloss: false }
       ];
 
+      const SERIES_CATALOG = {
+        SLCP: {
+          desc: '台灣專屬雙區乾濕分離｜雙獨立排水＋雙區檢修口',
+          sizes: [
+            { code: '1621A', label: '1621A (208×160/120)', W: 2.18, D: 1.75, outerW: 223, outerD: 175, netW: 208, netD: 160 }
+          ]
+        },
+        BLCP: {
+          desc: '星級飯店三件式浴缸款｜安全外開門（FRP 底盤）',
+          sizes: [
+            { code: '1418', label: '1418 (180×140)', W: 1.96, D: 1.56, outerW: 196, outerD: 156, netW: 180, netD: 140 },
+            { code: '1420', label: '1420 (200×140)', W: 2.16, D: 1.56, outerW: 216, outerD: 156, netW: 200, netD: 140 },
+            { code: '1620', label: '1620 (200×160)', W: 2.16, D: 1.75, outerW: 216, outerD: 176, netW: 200, netD: 160 }
+          ]
+        },
+        SCP: {
+          desc: '小宅高彈性兩件式｜淋浴＋馬桶（FRP 底盤）',
+          sizes: [
+            { code: '1216', label: '1216 (160×120)', W: 1.66, D: 1.30, outerW: 170, outerD: 135, netW: 160, netD: 120 },
+            { code: '1418', label: '1418 (180×140)', W: 1.90, D: 1.50, outerW: 196, outerD: 156, netW: 180, netD: 140 }
+          ]
+        },
+        NSPB: {
+          desc: '極致空間利用純淋浴｜一件式模組（FRP 底盤）',
+          sizes: [
+            { code: '0812', label: '0812 (80×120)', W: 0.88, D: 1.35, outerW: 95, outerD: 135, netW: 80, netD: 120 },
+            { code: '1014', label: '1014 (100×140)', W: 1.08, D: 1.55, outerW: 115, outerD: 155, netW: 100, netD: 140 }
+          ]
+        }
+      };
+
       let state = {
         audience: 'B2B',
         model: 'SLCP',
+        sizeCode: '1621A',
         slcpDepth: 175,
         innerHeightCm: 220,
+        doorType: 'outward',
+        doorSide: 'R',
+        showDoorArc: false,
+        elderSeat: false,
+        heaterOpen: false,
         explode: 0,
         targetExplode: 0,
         wallColor: WALL_COLORS[7],
@@ -1269,17 +1368,71 @@
         return g;
       }
 
+      function createDoorSwingArc(cx, raise, zFront, doorW, doorType, doorSide) {
+        const g = new THREE.Group();
+        const isInward = doorType === 'inward';
+        const isFolding = doorType === 'folding';
+        const radius = isFolding ? doorW * 0.48 : doorW * 0.88;
+        const hingeX = doorSide === 'R' ? (cx + doorW / 2 - 0.04) : (cx - doorW / 2 + 0.04);
+        const yArc = raise + 0.056;
+
+        // 修正：RingGeometry 轉 -90deg 後，theta in [0, PI] 為 -Z (浴室內)，[PI, 2*PI] 為 +Z (走道外)
+        const opensIn = isInward || isFolding;
+        const thetaStart = opensIn
+          ? (doorSide === 'R' ? 0.5 * Math.PI : 0)
+          : (doorSide === 'R' ? Math.PI : 1.5 * Math.PI);
+        const arcGeom = new THREE.RingGeometry(0.04, radius, 24, 1, thetaStart, Math.PI / 2);
+        const arcMat = new THREE.MeshBasicMaterial({ color: isFolding ? 0xf59e0b : 0x38bdf8, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+        const arcMesh = new THREE.Mesh(arcGeom, arcMat);
+        arcMesh.rotation.x = -Math.PI / 2;
+        arcMesh.position.set(hingeX, yArc, zFront);
+        arcMesh.renderOrder = 2;
+        g.add(arcMesh);
+
+        const pts = [];
+        for (let i = 0; i <= 20; i++) {
+          const a = thetaStart + (Math.PI / 2) * (i / 20);
+          pts.push(new THREE.Vector3(hingeX + Math.cos(a) * radius, yArc + 0.002, zFront - Math.sin(a) * radius));
+        }
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: isFolding ? 0xfbbf24 : 0x38bdf8 }));
+        line.renderOrder = 3;
+        g.add(line);
+        return g;
+      }
+
       function createLixilOutwardDoor(cx, raise, wallH, zFront, frameMat, doorW = 0.82) {
         const g = new THREE.Group();
         const doorH = wallH - 0.22;
         const topY = raise + 0.03 + doorH;
-        const frameTop = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.02, 0.045, 0.052), frameMat);
+        const fMat = state.doorType === 'folding' ? new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.4 }) : frameMat;
+        const frameTop = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.02, 0.045, 0.052), fMat);
         frameTop.position.set(cx, topY - 0.02, zFront);
-        const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.042, doorH, 0.052), frameMat);
+        const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.042, doorH, 0.052), fMat);
         frameL.position.set(cx - doorW / 2 + 0.02, raise + 0.03 + doorH / 2, zFront);
-        const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.042, doorH, 0.052), frameMat);
+        const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.042, doorH, 0.052), fMat);
         frameR.position.set(cx + doorW / 2 - 0.02, raise + 0.03 + doorH / 2, zFront);
-        g.add(frameTop, frameL, frameR);
+
+        const leafW = doorW - 0.08;
+        const leafH = doorH - 0.04;
+        const hingeX = state.doorSide === 'R' ? (cx + doorW / 2 - 0.04) : (cx - doorW / 2 + 0.04);
+        const leafPivot = new THREE.Group();
+        leafPivot.position.set(hingeX, raise + 0.03 + leafH / 2, zFront);
+        const leafDir = state.doorSide === 'R' ? -1 : 1;
+        const opensIn = state.doorType === 'inward' || state.doorType === 'folding';
+        const openSign = opensIn ? -1 : 1;
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.38, roughness: 0.15 });
+        if (state.doorType === 'folding') {
+          const p1 = new THREE.Mesh(new THREE.BoxGeometry(leafW * 0.48, leafH, 0.024), glassMat);
+          p1.position.set(leafDir * leafW * 0.24, 0, 0);
+          leafPivot.rotation.y = -leafDir * openSign * 0.95;
+          leafPivot.add(p1);
+        } else {
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.026), glassMat);
+          leaf.position.set(leafDir * leafW / 2, 0, 0);
+          leafPivot.rotation.y = -leafDir * openSign * 0.62;
+          leafPivot.add(leaf);
+        }
+        g.add(frameTop, frameL, frameR, leafPivot);
         return g;
       }
 
@@ -1301,8 +1454,9 @@
         const innerH = state.innerHeightCm / 100;
         const dropOffset = -state.dropCm / 100;
 
-        const W = isSLCP ? 2.18 : (isBLCP ? 2.16 : (isSCP ? 1.66 : 0.88));
-        const D = isNSPB ? 1.35 : (isSCP ? 1.30 : 1.75);
+        const activeSizeObj = (SERIES_CATALOG[m].sizes.find(s => s.code === state.sizeCode) || SERIES_CATALOG[m].sizes[0]);
+        const W = activeSizeObj.W;
+        const D = activeSizeObj.D;
         const zFront = D / 2;
         const zBackDry = -D / 2;
         const xLeft = -W / 2;
@@ -1586,6 +1740,7 @@
           const bathMat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.012, 0.30), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 }));
           bathMat.position.set(doorX, raise + 0.042, zFront - 0.22);
           layers.walls.add(bathMat);
+          if (state.showDoorArc) layers.walls.add(createDoorSwingArc(doorX, raise, zFront, 0.82, state.doorType, state.doorSide));
         } else {
           const backWall = createWallPanel(W, wallH, 0.035, dirWallMats.back, 4);
           backWall.position.set(0, wallY, -D / 2);
@@ -1639,6 +1794,9 @@
             const blcpDoor = createLixilOutwardDoor(cx, raise, wallH, D / 2, ceramicMat, doorW);
             layers.walls.add(frontTop, blcpDoor);
           }
+          const nonSlcpDoorW = isNSPB ? 0.66 : (isSCP ? 0.72 : 0.82);
+          const nonSlcpCx = isNSPB ? 0 : (isSCP ? 0.12 : W * 0.13);
+          if (state.showDoorArc) layers.walls.add(createDoorSwingArc(nonSlcpCx, raise, D / 2, nonSlcpDoorW, state.doorType, state.doorSide));
         }
 
         // 4. Fixtures (依 2027 型錄 P11 / P16 / P20 / P26 工程座標校準)
@@ -1810,6 +1968,31 @@
           }
         }
 
+        // 4B. 機能選配 3D 物件：長輩預埋座椅 ＋ 暖風機天花板開孔
+        if (state.elderSeat) {
+          const seatG = new THREE.Group();
+          const seatMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+          const seatPlate = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.035, 0.34), seatMat);
+          const seatLeg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.04), chromeMat);
+          seatLeg.position.set(0, -0.21, 0.12);
+          const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.025), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
+          seatBack.position.set(0, 0.09, -0.16);
+          seatG.add(seatPlate, seatLeg, seatBack);
+          const sx = isSLCP ? (xLeft + 0.44) : (isSCP ? (xLeft + 0.40) : 0);
+          const sz = isSLCP ? (zBackWet + 0.22) : (-D / 2 + 0.22);
+          seatG.position.set(sx, baseY + 0.42, sz);
+          if (isBLCP) seatG.position.set(W / 2 - 0.32, baseY + 0.42, 0.15);
+          layers.fixtures.add(seatG);
+        }
+
+        if (state.heaterOpen) {
+          const hPanel = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.035, 0.36), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xd97706, emissiveIntensity: 0.25 }));
+          const hx = isSLCP ? (xSplit + 0.65) : 0;
+          const hz = isSLCP ? -0.35 : -0.15;
+          hPanel.position.set(hx, raise + wallH + 0.02, hz);
+          layers.ceiling.add(hPanel);
+        }
+
         // 5. Ceiling + 3 Openings on SLCP (2 Inspection Hatches + 1 Exhaust Fan) + Warm LED Downlights
         const ceilY = raise + wallH + 0.04;
         const ledMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfef3c7, emissiveIntensity: 1.4 });
@@ -1881,8 +2064,8 @@
         const padSideCm = state.wallEnv === 'rc3' ? 10 : 5;
         const padSideM = padSideCm / 100;
         const padWaterM = 0.10;
-        const outerW = isSLCP ? 223 : (isBLCP ? 216 : (isSCP ? 170 : 95));
-        const outerD = isSLCP ? 175 : (isBLCP ? 176 : 135);
+        const outerW = activeSizeObj.outerW;
+        const outerD = activeSizeObj.outerD;
         const raiseCm = Math.round(raise * 100);
         const prodH = raiseCm + state.innerHeightCm + 4;
         const gapW = 10 + padSideCm;
@@ -1910,8 +2093,8 @@
           addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.52, 0.25, zBackDry - padSideM), new THREE.Vector3(xRight + 0.52, 0.25, zFront), `最小結構深 ${structD} cm (外${outerD}+縫${padSideCm})`, 0xef4444);
           addDimLine(layers.grossDims, new THREE.Vector3(xRight + 0.64, 0, zBackDry), new THREE.Vector3(xRight + 0.64, raise + wallH + 0.34, zBackDry), `最小結構高 ${structH} cm (體${prodH}+頂30)`, 0xef4444, new THREE.Vector3(xRight + 0.64, raise + wallH + 0.05, zBackDry));
         } else {
-          const netWLabel = isBLCP ? '實內寬 200 cm' : (isSCP ? '實內寬 160 cm' : '實內寬 80 cm');
-          const netDLabel = (isNSPB || isSCP) ? '實內深 120 cm' : '實內深 160 cm';
+          const netWLabel = '實內寬 ' + activeSizeObj.netW + ' cm';
+          const netDLabel = '實內深 ' + activeSizeObj.netD + ' cm';
           addDimLine(layers.netDims, new THREE.Vector3(-W/2, 0.36, D/2 + 0.22), new THREE.Vector3(W/2, 0.36, D/2 + 0.22), netWLabel, 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.24, 0.65, -D/2), new THREE.Vector3(W/2 + 0.24, 0.65, D/2), netDLabel, 0x38bdf8);
           addDimLine(layers.netDims, new THREE.Vector3(W/2 + 0.24, raise, -D/2), new THREE.Vector3(W/2 + 0.24, raise + wallH, -D/2), `內高 ${state.innerHeightCm} cm`, 0x10b981, new THREE.Vector3(W/2 + 0.24, raise + wallH * 0.46, -D/2));
@@ -2151,11 +2334,13 @@
       function updateSpecText() {
         const m = state.model;
         const isSLCP = m === 'SLCP';
+        const sObj = (SERIES_CATALOG[m].sizes.find(s => s.code === state.sizeCode) || SERIES_CATALOG[m].sizes[0]);
+        const fullName = `${m} ${sObj.code}`;
         const META = {
-          SLCP: { name: 'SLCP 1621A', net: '208 × 160 / 120 cm', gross: '223 × 175 / 135 cm', sub: `SLCP 1621A（NS0812+NS1216 L型雙區／內高 ${state.innerHeightCm}cm）｜解決管道間 × 雙區獨立排水`, ceil: 'SLCP 3 處開口：雙區檢修口 × 2 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋面盆浴櫃＋SATIS J 馬桶（示意配置）', pan: 'SLCP 乾濕雙區獨立排水口＋方形落水頭' },
-          BLCP: { name: 'BLCP 1620', net: '200 × 160 cm', gross: '216 × 176 cm', sub: `BLCP 1620（日系飯店浴缸／內高 ${state.innerHeightCm}cm）｜一體防水底盤`, ceil: 'BLCP 2 處開口：中央檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '日系浴缸＋壁掛面盆＋SATIS J 馬桶（示意配置）', pan: '一體成型防水底盤＋方形落水頭' },
-          SCP:  { name: 'SCP 1216', net: '160 × 120 cm', gross: '170 × 135 cm', sub: `SCP 1216（兩件式淋浴＋馬桶／內高 ${state.innerHeightCm}cm）｜小宅高彈性配置`, ceil: 'SCP 2 處開口：中央檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋SATIS J 馬桶（示意配置）', pan: '一體成型防水底盤＋方形落水頭' },
-          NSPB: { name: 'NSPB 0812 (NS)', net: '80 × 120 cm', gross: '95 × 135 cm', sub: `NSPB 0812 / NS（一件式淋浴單元／內高 ${state.innerHeightCm}cm）｜極致空間利用`, ceil: 'NSPB 2 處開口：檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋磁吸收納（示意配置）', pan: '一體成型防水底盤＋方形落水頭' }
+          SLCP: { name: fullName, net: '208 × 160 / 120 cm', gross: '223 × 175 / 135 cm', sub: `${fullName}（L型雙區／內高 ${state.innerHeightCm}cm）｜FRP 底盤 × 雙區獨立排水`, ceil: 'SLCP 3 處開口：雙區檢修口 × 2 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋面盆浴櫃＋SATIS J 馬桶（示意配置）', pan: 'SLCP 乾濕雙區獨立排水口＋方形落水頭' },
+          BLCP: { name: fullName, net: `${sObj.netW} × ${sObj.netD} cm`, gross: `${sObj.outerW} × ${sObj.outerD} cm`, sub: `${fullName}（日系飯店浴缸／內高 ${state.innerHeightCm}cm）｜FRP 一體防水底盤`, ceil: 'BLCP 2 處開口：中央檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '日系浴缸＋壁掛面盆＋SATIS J 馬桶（示意配置）', pan: '一體成型防水底盤＋方形落水頭' },
+          SCP:  { name: fullName, net: `${sObj.netW} × ${sObj.netD} cm`, gross: `${sObj.outerW} × ${sObj.outerD} cm`, sub: `${fullName}（兩件式淋浴馬桶／內高 ${state.innerHeightCm}cm）｜小宅高彈性配置`, ceil: 'SCP 2 處開口：中央檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋SATIS J 馬桶（示意配置）', pan: '一體成型防水底盤＋方形落水頭' },
+          NSPB: { name: fullName, net: `${sObj.netW} × ${sObj.netD} cm`, gross: `${sObj.outerW} × ${sObj.outerD} cm`, sub: `${fullName}（一件式純淋浴／內高 ${state.innerHeightCm}cm）｜極致空間利用`, ceil: 'NSPB 2 處開口：檢修口 × 1 ＋ 排風機 × 1（上方 min 30cm）', fix: '淋浴花灑＋磁吸收納（示意配置）', pan: '一體成型防水底盤＋方形落水頭' }
         }[m];
         const psLiftCm = Math.max(0, Math.round((state.psDist - 1) * 2));
         const raiseCm = 20 + psLiftCm;
@@ -2180,8 +2365,8 @@
         }
 
         const wallRuleText = state.wallEnv === 'rc3' ? '三面 RC 結構牆：每面預留 10 cm' : '一般隔間：外留 5 cm／給水側必留 10 cm';
-        const outerW = isSLCP ? 223 : (m === 'BLCP' ? 216 : (m === 'SCP' ? 170 : 95));
-        const outerD = isSLCP ? 175 : (m === 'BLCP' ? 176 : 135);
+        const outerW = sObj.outerW;
+        const outerD = sObj.outerD;
         const structW = outerW + 10 + (state.wallEnv === 'rc3' ? 10 : 5);
         const structD = outerD + (state.wallEnv === 'rc3' ? 10 : 5);
         const structH = raiseCm + state.innerHeightCm + 4 + 30;
@@ -2204,6 +2389,12 @@
         document.getElementById('lblCeiling').textContent = META.ceil;
         document.getElementById('lblFixtures').textContent = META.fix;
         document.getElementById('lblPan').textContent = META.pan;
+
+        document.getElementById('hudModelSize').textContent = `${fullName}｜內高 ${state.innerHeightCm}`;
+        document.getElementById('hudRaise').textContent = `${raiseCm} cm${psLiftCm > 0 ? ' (含PS)' : ''}`;
+        document.getElementById('hudThreshold').textContent = ubFloorRelCm <= 0 ? '0 cm (平接)' : `${ubFloorRelCm} cm`;
+        document.getElementById('hudReqH').textContent = `${ubReqTopRelCm} cm`;
+        document.getElementById('hudStatusDot').textContent = minAvailCm < ubTopRelCm ? '🔴 撞樑' : (minAvailCm < ubReqTopRelCm ? '🟡 壓縮30cm' : '🟢 合格');
       }
 
       // Camera Controller
@@ -2288,7 +2479,11 @@
         document.getElementById('btnModeExplode').classList.toggle('active', state.targetExplode > 0);
         document.getElementById('btnToggleMirror').classList.toggle('active', state.mirrored);
         document.getElementById('btnToggleCutaway').classList.toggle('active', state.cutaway);
-        document.getElementById('calloutPanel').classList.toggle('hidden', isPure || tab === 'panpipe' || state.panelsHidden || state.targetExplode === 0);
+        const showCallout = !(isPure || tab === 'panpipe' || state.panelsHidden || state.targetExplode === 0);
+        document.getElementById('calloutPanel').classList.toggle('hidden', !showCallout);
+        const hudEl = document.getElementById('hudHeightCard');
+        hudEl.classList.toggle('shifted', showCallout);
+        hudEl.classList.toggle('hidden', isPure || state.panelsHidden);
         document.getElementById('mepLegend').style.display = (tab === 'mep' && !state.panelsHidden) ? 'block' : 'none';
         interiorLight.intensity = 1.35;
         wetLight.intensity = state.model === 'SLCP' ? 1.15 : 0.75;
@@ -2357,6 +2552,7 @@
 
       document.getElementById('btnToggleMirror').addEventListener('click', () => {
         state.mirrored = !state.mirrored;
+        updateDoorCfgPreview();
         buildUnitBath();
         updateViewUI();
       });
@@ -2401,8 +2597,28 @@
         });
       });
 
+      function renderSeriesUI() {
+        const cat = SERIES_CATALOG[state.model];
+        document.getElementById('seriesDescBox').textContent = cat.desc;
+        const grid = document.getElementById('sizeCodeGrid');
+        grid.innerHTML = '';
+        cat.sizes.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'seg-btn' + (s.code === state.sizeCode ? ' active' : '');
+          btn.textContent = s.label;
+          btn.addEventListener('click', () => {
+            state.sizeCode = s.code;
+            renderSeriesUI();
+            buildUnitBath();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
       function switchModel(m) {
         state.model = m;
+        state.sizeCode = SERIES_CATALOG[m].sizes[0].code;
         const isSLCP = m === 'SLCP';
         if (!isSLCP) state.colorZone = 'dry';
         document.querySelectorAll('[data-model]').forEach(b => b.classList.toggle('active', b.dataset.model === m));
@@ -2410,9 +2626,108 @@
         document.getElementById('slcpDepthWrap').style.display = isSLCP ? 'block' : 'none';
         document.getElementById('slcpZoneWrap').style.display = isSLCP ? 'grid' : 'none';
         document.getElementById('dirZoneWrap').style.display = isSLCP ? 'none' : 'block';
+        renderSeriesUI();
         buildUnitBath();
         applyWallMaterials();
       }
+
+      const DOOR_CFG_META = {
+        RL: { mirrored: false, doorSide: 'R', title: 'RL（R配置・右外牆鉸鏈）', desc: '濕區在左、乾區在右｜門鉸鏈靠右側 A 面外牆，門片往中央方向開啟。' },
+        RC: { mirrored: false, doorSide: 'L', title: 'RC（R配置・中央側鉸鏈）', desc: '濕區在左、乾區在右｜門鉸鏈靠中央中線側，門片往右側 A 面方向開啟。' },
+        LR: { mirrored: true,  doorSide: 'L', title: 'LR（L配置・左外牆鉸鏈）', desc: '乾區在左、濕區在右（鏡像）｜門鉸鏈靠左側 A 面外牆，門片往中央方向開啟。' },
+        LC: { mirrored: true,  doorSide: 'R', title: 'LC（L配置・中央側鉸鏈）', desc: '乾區在左、濕區在右（鏡像）｜門鉸鏈靠中央中線側，門片往左側 A 面方向開啟。' }
+      };
+
+      function getCurrentDoorCfgKey() {
+        if (!state.mirrored && state.doorSide === 'R') return 'RL';
+        if (!state.mirrored && state.doorSide === 'L') return 'RC';
+        if (state.mirrored && state.doorSide === 'L') return 'LR';
+        return 'LC';
+      }
+
+      function updateDoorCfgPreview() {
+        const key = getCurrentDoorCfgKey();
+        const meta = DOOR_CFG_META[key];
+        document.querySelectorAll('[data-doorcfg]').forEach(b => b.classList.toggle('active', b.dataset.doorcfg === key));
+        const descEl = document.getElementById('doorCfgDesc');
+        if (descEl) {
+          descEl.innerHTML = `<div style="font-weight:700;color:#38bdf8;margin-bottom:2px;">${meta.title}</div><div>${meta.desc}</div>`;
+        }
+        const svgEl = document.getElementById('doorCfgSvg');
+        if (svgEl) {
+          const isMir = meta.mirrored;
+          const wetX = isMir ? 64 : 16;
+          const dryX = isMir ? 16 : 64;
+          const doorX1 = isMir ? 26 : 72;
+          const doorX2 = isMir ? 48 : 94;
+          const hingeOnRight = meta.doorSide === 'R';
+          const hx = hingeOnRight ? doorX2 : doorX1;
+          const swingStartX = hingeOnRight ? doorX1 : doorX2;
+          const openOut = state.doorType !== 'inward';
+          const leafEndX = hingeOnRight ? hx - 6 : hx + 6;
+          const leafEndY = openOut ? 72 : 32;
+          const arcSweep = openOut ? (hingeOnRight ? 0 : 1) : (hingeOnRight ? 1 : 0);
+          svgEl.setAttribute('viewBox', '0 0 120 78');
+          svgEl.innerHTML = `
+            <rect x="16" y="14" width="88" height="38" fill="rgba(15,23,42,0.85)" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="${wetX}" y="14" width="40" height="38" fill="rgba(14,165,233,0.16)" stroke="#475569" stroke-width="1"/>
+            <rect x="${wetX + 6}" y="19" width="28" height="28" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2,2"/>
+            <circle cx="${wetX + 20}" cy="24" r="2" fill="#38bdf8"/>
+            <circle cx="${dryX + 13}" cy="21" r="4.5" fill="none" stroke="#94a3b8" stroke-width="1"/>
+            <ellipse cx="${dryX + 28}" cy="23" rx="4.5" ry="6.5" fill="none" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="${doorX1}" y1="52" x2="${doorX2}" y2="52" stroke="#0f172a" stroke-width="3.5"/>
+            <path d="M ${hx} 52 L ${swingStartX} 52 A 22 22 0 0 ${arcSweep} ${leafEndX} ${leafEndY} Z" fill="rgba(56,189,248,0.20)" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2.5,2"/>
+            <line x1="${hx}" y1="52" x2="${leafEndX}" y2="${leafEndY}" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="${hx}" cy="52" r="2.3" fill="#f59e0b"/>
+            <text x="60" y="10" text-anchor="middle" font-size="7.5" fill="#94a3b8">B面(器具)</text>
+            <text x="${isMir ? 109 : 11}" y="35" text-anchor="middle" font-size="7.5" fill="#94a3b8">C</text>
+            <text x="${isMir ? 11 : 109}" y="35" text-anchor="middle" font-size="7.5" fill="#94a3b8">A</text>
+          `;
+        }
+      }
+
+      document.querySelectorAll('[data-doortype]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.dataset.doortype;
+          if (state.showDoorArc && state.doorType === clicked) {
+            state.showDoorArc = false;
+          } else {
+            state.doorType = clicked;
+            state.showDoorArc = true;
+          }
+          document.querySelectorAll('[data-doortype]').forEach(b => b.classList.toggle('active', state.showDoorArc && b.dataset.doortype === state.doorType));
+          updateDoorCfgPreview();
+          updateOptWarn();
+          buildUnitBath();
+        });
+      });
+      document.querySelectorAll('[data-doorcfg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cfg = DOOR_CFG_META[btn.dataset.doorcfg];
+          if (!cfg) return;
+          state.mirrored = cfg.mirrored;
+          state.doorSide = cfg.doorSide;
+          state.showDoorArc = true;
+          document.querySelectorAll('[data-doortype]').forEach(b => b.classList.toggle('active', b.dataset.doortype === state.doorType));
+          updateDoorCfgPreview();
+          updateOptWarn();
+          buildUnitBath();
+          updateViewUI();
+        });
+      });
+      updateDoorCfgPreview();
+
+      function updateOptWarn() {
+        const box = document.getElementById('optWarnNote');
+        if (state.doorType === 'folding') {
+          box.style.display = 'block';
+          box.innerHTML = '• <strong>黑框折疊門</strong>：屬客製選配門型（標配為外開/易潔門）';
+        } else {
+          box.style.display = 'none';
+          box.innerHTML = '';
+        }
+      }
+      renderSeriesUI();
       document.querySelectorAll('[data-model]').forEach(btn => btn.addEventListener('click', () => switchModel(btn.dataset.model)));
 
       document.querySelectorAll('[data-inner]').forEach(btn => {
