@@ -1505,6 +1505,37 @@
           layers.subfloor.add(cup, collar);
         }
 
+        const sewMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.35, side: THREE.DoubleSide });
+        function addPipePath(pts, radius, mat) {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const a = new THREE.Vector3(...pts[i]);
+            const b = new THREE.Vector3(...pts[i + 1]);
+            const seg = b.clone().sub(a);
+            const len = seg.length();
+            if (len < 0.002) continue;
+            const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 14), mat);
+            cyl.position.copy(a).addScaledVector(seg, 0.5);
+            cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), seg.normalize());
+            layers.subfloor.add(cyl);
+            if (i > 0) {
+              const elbow = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.18, 12, 12), mat);
+              elbow.position.copy(a);
+              layers.subfloor.add(elbow);
+            }
+          }
+        }
+        function addPsStack(px, pz, withSew = true) {
+          const stackH = Math.max(0.28, raise + 0.16);
+          const vGrey = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, stackH, 14), pipeMat);
+          vGrey.position.set(px, stackH / 2, pz);
+          layers.subfloor.add(vGrey);
+          if (withSew) {
+            const vSew = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, stackH, 14), sewMat);
+            vSew.position.set(px - 0.09, stackH / 2, pz);
+            layers.subfloor.add(vSew);
+          }
+        }
+
         if (isSLCP) {
           // Top-Left 管道間 (PS) highlighted with orange accent frame matching the floor plan
           const psW = 0.84, psD = 0.32;
@@ -1535,37 +1566,25 @@
           layers.subfloor.add(psSp);
 
           // 依 P16 立面圖與原廠汚雜分流設計繪製底板下存水彎與排水管（濕區/乾區地排匯入 VP50A 雜排水管，馬桶獨立走 VP75A 污水管進 PS）
-          addTrapCup(xLeft + 0.11, zFront - 0.22, 0.095);
-          addTrapCup(xRight - 0.11, 0.05, 0.095);
-          addTrapCup(xRight - 0.305, zBackDry + 0.38, 0.085);
+          const wetX = xLeft + 0.11, wetZ = zFront - 0.22;
+          const dryX = xRight - 0.11, dryZ = 0.05;
+          const wcX = xRight - 0.305, wcZ = zBackDry + 0.38;
+          addTrapCup(wetX, wetZ, 0.095);
+          addTrapCup(dryX, dryZ, 0.095);
+          addTrapCup(wcX, wcZ, 0.085);
 
-          const psEntryX = xLeft + 0.25;
+          const psEntryX = xLeft + 0.28;
+          const psEntryZ = zBackDry + 0.18;
+          const yGrey = Math.max(0.045, raise * 0.48);
+          const ySew = Math.max(0.038, raise * 0.35);
           const mainZ = zBackDry + 0.25;
-          const greySpan = (xRight - 0.11) - Math.min(psEntryX, xLeft + 0.11);
-          const greyCenterX = (Math.min(psEntryX, xLeft + 0.11) + (xRight - 0.11)) / 2;
-          const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, greySpan, 16), pipeMat);
-          mainPipe.rotation.z = Math.PI / 2;
-          mainPipe.position.set(greyCenterX, raise * 0.48, mainZ);
-
-          const wetLen = (zFront - 0.22) - mainZ;
-          const wetPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, wetLen, 12), pipeMat);
-          wetPipe.rotation.x = Math.PI / 2;
-          wetPipe.position.set(xLeft + 0.11, raise * 0.48, mainZ + wetLen / 2);
-
-          const dryLen = 0.05 - mainZ;
-          const dryPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, dryLen, 12), pipeMat);
-          dryPipe.rotation.x = Math.PI / 2;
-          dryPipe.position.set(xRight - 0.11, raise * 0.48, mainZ + dryLen / 2);
-
-          const sewSpan = (xRight - 0.305) - psEntryX;
-          const sewPipe = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.038, 0.038, sewSpan, 16),
-            new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.4, side: THREE.DoubleSide })
-          );
-          sewPipe.rotation.z = Math.PI / 2;
-          sewPipe.position.set(psEntryX + sewSpan / 2, raise * 0.38, zBackDry + 0.38);
-
-          layers.subfloor.add(mainPipe, wetPipe, dryPipe, sewPipe);
+          addPsStack(psEntryX, psEntryZ, true);
+          // 濕區地排 → VP50A 彙流管 → PS
+          addPipePath([[wetX, raise - 0.08, wetZ], [wetX, yGrey, wetZ], [wetX, yGrey, mainZ], [psEntryX, yGrey, mainZ], [psEntryX, yGrey, psEntryZ]], 0.025, pipeMat);
+          // 乾區地排 → VP50A 彙流管
+          addPipePath([[dryX, raise - 0.08, dryZ], [dryX, yGrey, dryZ], [dryX, yGrey, mainZ], [wetX, yGrey, mainZ]], 0.025, pipeMat);
+          // 馬桶獨立 VP75A 污水管 → PS
+          addPipePath([[wcX, raise - 0.07, wcZ], [wcX, ySew, wcZ], [psEntryX - 0.09, ySew, wcZ], [psEntryX - 0.09, ySew, psEntryZ]], 0.036, sewMat);
 
           function addPipeTag(px, py, pz, colorHex, text) {
             const cv = document.createElement('canvas');
@@ -1590,25 +1609,53 @@
             layers.pipeLabels.add(sp);
           }
           addPipeTag(0.35, raise + 0.12, mainZ - 0.18, 0xf59e0b, '雜排水/廢水管 (VP50A)');
-          addPipeTag(0.08, raise + 0.12, zBackDry + 0.56, 0xea580c, '糞管/馬桶 (VP75A)');
+          addPipeTag(0.08, raise + 0.12, wcZ + 0.18, 0xea580c, '糞管/馬桶 (VP75A)');
         } else {
+          const psX = -W / 2 + 0.24;
+          const psZ = -D / 2 - 0.10;
+          const yGrey = Math.max(0.045, raise * 0.48);
+          const ySew = Math.max(0.038, raise * 0.34);
+
+          // 後側 PS 管道間立管區框
+          const psFrame = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(0.36, Math.max(0.32, raise + 0.20), 0.22)),
+            new THREE.LineBasicMaterial({ color: 0xf97316 })
+          );
+          psFrame.position.set(psX - 0.04, Math.max(0.16, (raise + 0.20) / 2), psZ);
+          layers.subfloor.add(psFrame);
+          addPsStack(psX, psZ, !isNSPB);
+
           if (isBLCP) {
-            // 依 P11 立面圖 (730 | 920 | 350)：左起 730mm (深 93mm) + 右起 350mm (深 83mm)
-            addTrapCup(-W / 2 + 0.73, -D / 2 + 0.14, 0.093);
-            addTrapCup(W / 2 - 0.35, -D / 2 + 0.40, 0.083);
-            addTrapCup(W / 2 - 0.35, D / 2 - 0.24, 0.083);
+            // 依 P11 立面圖：浴缸排水 (-W/2+0.73, -D/2+0.14)、馬桶 (W/2-0.35, -D/2+0.40)、乾區地排 (W/2-0.35, D/2-0.24)
+            const tubX = -W / 2 + 0.73, tubZ = -D / 2 + 0.14;
+            const wcX = W / 2 - 0.35, wcZ = -D / 2 + 0.40;
+            const dryX = W / 2 - 0.35, dryZ = D / 2 - 0.24;
+            const headZ = -D / 2 + 0.22;
+            addTrapCup(tubX, tubZ, 0.093);
+            addTrapCup(wcX, wcZ, 0.083);
+            addTrapCup(dryX, dryZ, 0.083);
+            // 浴缸排水 → VP50A → PS
+            addPipePath([[tubX, raise - 0.08, tubZ], [tubX, yGrey, tubZ], [tubX, yGrey, headZ], [psX, yGrey, headZ], [psX, yGrey, psZ]], 0.025, pipeMat);
+            // 乾區地排 → VP50A 往後匯入浴缸主管 → PS
+            addPipePath([[dryX, raise - 0.08, dryZ], [dryX, yGrey, dryZ], [dryX, yGrey, headZ], [tubX, yGrey, headZ]], 0.025, pipeMat);
+            // 馬桶獨立 VP75A 糞管 → PS
+            addPipePath([[wcX, raise - 0.07, wcZ], [wcX, ySew, wcZ], [psX - 0.09, ySew, wcZ], [psX - 0.09, ySew, psZ]], 0.036, sewMat);
           } else if (isSCP) {
-            // 依 P20 立面圖 (800 | 450 | 350)：雙存水彎深 102mm
-            addTrapCup(-W / 2 + 0.40, 0.05, 0.102);
-            addTrapCup(W / 2 - 0.35, -D / 2 + 0.40, 0.102);
+            // 依 P20 立面圖：濕區地排 (-W/2+0.40, 0.05)、馬桶 (W/2-0.35, -D/2+0.40)
+            const wetX = -W / 2 + 0.40, wetZ = 0.05;
+            const wcX = W / 2 - 0.35, wcZ = -D / 2 + 0.40;
+            const headZ = -D / 2 + 0.22;
+            addTrapCup(wetX, wetZ, 0.102);
+            addTrapCup(wcX, wcZ, 0.102);
+            addPipePath([[wetX, raise - 0.08, wetZ], [wetX, yGrey, wetZ], [wetX, yGrey, headZ], [psX, yGrey, headZ], [psX, yGrey, psZ]], 0.025, pipeMat);
+            addPipePath([[wcX, raise - 0.07, wcZ], [wcX, ySew, wcZ], [psX - 0.09, ySew, wcZ], [psX - 0.09, ySew, psZ]], 0.036, sewMat);
           } else {
-            // 依 P26 立面圖：距前緣 110mm，存水彎深 78mm
-            addTrapCup(0, D / 2 - 0.11, 0.078);
+            // NSPB 依 P26 立面圖：距前緣 110mm，存水彎深 78mm
+            const drX = 0, drZ = D / 2 - 0.11;
+            const headZ = -D / 2 + 0.18;
+            addTrapCup(drX, drZ, 0.078);
+            addPipePath([[drX, raise - 0.065, drZ], [drX, yGrey, drZ], [drX, yGrey, headZ], [psX, yGrey, headZ], [psX, yGrey, psZ]], 0.025, pipeMat);
           }
-          const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, W - 0.16, 16), pipeMat);
-          mainPipe.rotation.z = Math.PI / 2;
-          mainPipe.position.set(0, raise * 0.45, -0.15);
-          layers.subfloor.add(mainPipe);
 
           function addPipeTagOther(px, py, pz, colorHex, text) {
             const cv = document.createElement('canvas');
@@ -1632,22 +1679,28 @@
             sp.renderOrder = 13;
             layers.pipeLabels.add(sp);
           }
-          addPipeTagOther(-W * 0.18, raise + 0.12, -0.25, 0xf59e0b, '雜排水/廢水管 (VP50A)');
-          if (!isNSPB) addPipeTagOther(W / 2 - 0.35, raise + 0.12, -D / 2 + 0.56, 0xea580c, '糞管/馬桶 (VP75A)');
+          addPipeTagOther(-W * 0.15, raise + 0.12, -D / 2 + 0.16, 0xf59e0b, '雜排水/廢水管 (VP50A)');
+          if (!isNSPB) addPipeTagOther(W * 0.16, raise + 0.12, -D / 2 + 0.45, 0xea580c, '糞管/馬桶 (VP75A)');
+          addPipeTagOther(psX, raise + 0.24, psZ - 0.10, 0xf97316, 'PS 管道間立管');
         }
 
         // 2. Waterproof Pan + Floor finish + Square Drains
+        const panFloorMat = frpMat.clone();
         if (isSLCP) {
           const panWet = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.055, 1.35), new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5, transparent: true, opacity: 1 }));
           panWet.position.set(xLeft + 0.44, raise, zFront - 1.35 / 2);
+          panWet.userData.isPanSurface = true;
           const panDry = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.055, 1.75), new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5, transparent: true, opacity: 1 }));
           panDry.position.set(xSplit + 0.65, raise, 0);
+          panDry.userData.isPanSurface = true;
           layers.pan.add(panWet, panDry);
 
-          const fWet = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.015, 1.31), frpMat);
+          const fWet = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.015, 1.31), panFloorMat);
           fWet.position.set(xLeft + 0.44, raise + 0.032, zFront - 1.35 / 2);
-          const fDry = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.015, 1.71), frpMat);
+          fWet.userData.isPanSurface = true;
+          const fDry = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.015, 1.71), panFloorMat);
           fDry.position.set(xSplit + 0.65, raise + 0.032, 0);
+          fDry.userData.isPanSurface = true;
           layers.pan.add(fWet, fDry);
 
           // 依 P16 平面圖精準排水孔：淋浴區靠前左角 (距左牆 110mm) + 乾區靠右前側 (距右牆 110mm)
@@ -1659,8 +1712,10 @@
         } else {
           const panBase = new THREE.Mesh(new THREE.BoxGeometry(W, 0.055, D), new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5, transparent: true, opacity: 1 }));
           panBase.position.set(0, raise, 0);
-          const floorFinish = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.015, D - 0.06), frpMat);
+          panBase.userData.isPanSurface = true;
+          const floorFinish = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.015, D - 0.06), panFloorMat);
           floorFinish.position.set(0, raise + 0.032, 0);
+          floorFinish.userData.isPanSurface = true;
           layers.pan.add(panBase, floorFinish);
           if (isBLCP) {
             // 依 P11 平面圖：浴缸外側靠後牆 730mm + 門口內右側 350mm
@@ -2262,6 +2317,7 @@
 
         updateSpecText();
         applyLayerFocusOpacity();
+        applyTabMaterialOverrides();
       }
 
       function syncMatToColor(mat, colorObj) {
@@ -2317,6 +2373,7 @@
 
       function applyLayerFocusOpacity() {
         const target = state.focusedLayer;
+        if (!target && state.focusTab === 'panpipe') return;
         ['subfloor', 'pan', 'fixtures', 'walls', 'ceiling'].forEach(k => {
           const op = !target || target === k ? 1.0 : 0.22;
           layers[k].traverse(obj => {
@@ -2487,20 +2544,44 @@
         document.getElementById('mepLegend').style.display = (tab === 'mep' && !state.panelsHidden) ? 'block' : 'none';
         interiorLight.intensity = 1.35;
         wetLight.intensity = state.model === 'SLCP' ? 1.15 : 0.75;
+        applyTabMaterialOverrides();
+      }
+      function applyTabMaterialOverrides() {
+        const tab = state.focusTab;
         const isPanOnly = tab === 'panpipe';
+        const isMepView = tab === 'mep';
         layers.walls.visible = !isPanOnly;
         layers.ceiling.visible = !isPanOnly;
         layers.fixtures.visible = !isPanOnly;
         layers.env.visible = !isPanOnly;
         layers.pan.traverse(obj => {
-          if (obj.isMesh && obj.material) {
+          if (obj.isMesh && obj.material && obj.userData.isPanSurface) {
             obj.material.transparent = true;
-            obj.material.opacity = isPanOnly ? 0.36 : 1.0;
+            obj.material.opacity = isPanOnly ? 0.20 : 1.0;
             obj.material.depthWrite = !isPanOnly;
             obj.material.needsUpdate = true;
           }
         });
-        const isMepView = tab === 'mep';
+        layers.fixtures.traverse(obj => {
+          if (obj.isMesh && obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(m => {
+              if (m === chromeMat) return;
+              if (isPanOnly) {
+                m.transparent = true;
+                m.opacity = 0.16;
+                m.depthWrite = false;
+              } else if (m === glassMat) {
+                m.transparent = true; m.opacity = 0.24; m.depthWrite = false;
+              } else if (m === frostedMat) {
+                m.transparent = true; m.opacity = 0.38; m.depthWrite = false;
+              } else {
+                m.transparent = false; m.opacity = 1.0; m.depthWrite = true;
+              }
+              m.needsUpdate = true;
+            });
+          }
+        });
         layers.walls.traverse(obj => {
           if (obj.isMesh && obj.material) {
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -2536,9 +2617,9 @@
         }
         if (tab === 'panpipe') {
           state.viewMode = 'orbit';
-          yaw = 0.52;
-          pitch = 0.24;
-          dist = isMobile() ? 5.0 : 3.9;
+          yaw = 0.50;
+          pitch = 0.72;
+          dist = isMobile() ? 4.4 : 3.3;
         }
         buildUnitBath();
         updateViewUI();
